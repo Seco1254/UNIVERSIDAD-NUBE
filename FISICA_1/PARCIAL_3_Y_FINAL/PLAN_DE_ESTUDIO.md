@@ -115,7 +115,7 @@ Numerados en el orden en que se estudian y ordenados por cuántos puntos da cada
 | **F4 · Repaso P2: Newton, circular y energía** | caps. 4–7 | Ascensor, contacto, poleas móviles, loop, energía con fricción y resortes y, **nuevo**, diagramas de energía U(x); potencia básica. ~2 h 30 | Tu Parcial 2, parciales 2 anteriores y 7 preguntas del profe |
 | **F5 · Repaso P3 + gravitación** | caps. 8–10 y 13 | Conservación de p y de L, rodar y, **nuevo**, gravitación (fuerza por simetría, órbitas, Kepler). Quiz de M7; el de M6 es opcional. ~2 h | 7 preguntas del profe (5 del P3 y 2 de gravitación) y el Quiz 3 bono |
 | **F6 · Repaso P1: cinemática y gráficas** | caps. 1–3 | Gráficas v→x, proyectil, caída libre, lo justo de vectores. ~1 h 15 | 5 preguntas del profe y tu Parcial 1 |
-| **F7 · Simulacro final** | todo | 10 de selección múltiple repartidas como las del profe (3 de Newton y energía, 2 del P3, 2 de cinemática, 2 de oscilaciones, 1 de gravitación) y 2 abiertos, 2 h. **Meta: 60/100** | Armado por Claude |
+| **F7 · Simulacro oficial de Bloque Neón** | todo | Desde el 28 de noviembre reemplaza al simulacro propio (no caben dos): el «Simulacro Examen Final Física 1» del magistral, sin apuntes. **Meta: 60 %** | Bloque Neón; cierra el lunes 30 a las 2:00 p. m. |
 
 ## 5. Cronograma
 
@@ -145,8 +145,8 @@ Carga de tu semana: **martes y jueves, liviana** (1–1,5 h); **lunes y viernes,
 |---|---|---|
 | Jue 26 nov | Liviana · 1–1,5 h | **Bloque 1:** F1 (30 min) + Preguntas del profe, ronda 1 (30 min) · clase de repaso a las 12:30 · si ya empezaste F2, sigue con él y pasa F1 y la ronda 1 a mañana |
 | Vie 27 nov | Suave · ~2 h | **Bloque 1:** F2 (o F1 + ronda 1) · **Bloque 2:** F3 (45 min) · evaluación de cursos antes de las 11:59 p. m. |
-| Sáb 28 nov | Pesada · ~5 h | **F4** repaso P2 y diagramas de energía (~2 h 30) · **F5** repaso P3 + gravitación (~2 h, quiz de M7) · Preguntas del profe, ronda 2 |
-| Dom 29 nov | Pesada · ~4 h | **F6** repaso P1 (~1 h 15) · **F7** simulacro + corrección · en la noche, simulacro de Bloque Neón |
+| Sáb 28 nov | Pesada · ~4 h | F2 ✓ (4/5) · **F3** péndulos (45 min) · **F1** (30 min) + Preguntas del profe, ronda 1 (30 min) · **F4** repaso P2 y diagramas de energía (~2 h 15) |
+| Dom 29 nov | Pesada · 4–5 h | **F5** repaso P3 + gravitación (~2 h, quiz de M7) · Preguntas del profe, ronda 2 · **F6** cinemática (~1 h) · en la noche, **F7**: simulacro de Bloque Neón |
 | **Lun 30 nov** | — | En la mañana, la hoja de fórmulas del final (y el simulacro de BN antes de las 2:00 p. m. si no lo hiciste) · **EXAMEN FINAL (15:00)** |
 
 > **Preguntas del profe (24 de noviembre).** El estudiante subió las diapositivas «Preparación examen final» del profe (versión 2024-2, en `material/06_Final/`). Traen 3 juegos de preguntas de finales anteriores, presentados en línea: 10 de selección múltiple de 1 punto cada uno. Hay 22 distintas: 7 de Newton y energía, 5 de cinemática, 5 del Parcial 3, 3 de oscilaciones y 2 de gravitación. 4 se repiten entre juegos: x = h/μ, la cuerda que se recorta (9π), la aceleración máxima del MAS y el cometa. Están resueltas en el artifact [Preguntas del profe](https://claude.ai/artifact/Y31P81uVmYN73fWZvW6S9t), en dos rondas. Por eso la gravitación sube a prioridad 2. **Errata:** en la bala que se incrusta en un bloque con vara rígida, el profe usa la condición de cuerda (tensión 0 arriba) y da (1 + M/m)·√(5gR); con una vara rígida de verdad bastaría v ≈ 0 arriba, lo que da 2·(1 + M/m)·√(gR), que también está entre las opciones. Se deja la del profe, con la nota.
@@ -169,12 +169,12 @@ Carga de tu semana: **martes y jueves, liviana** (1–1,5 h); **lunes y viernes,
 | X2 Exprés gravitación | ☐ | — | ☐ | — | lunes 16 |
 | M8 Simulacro: Parcial 3 de 2026-1 | — | — | — | —/90 | 🔒 |
 | F1 Descartar opciones | ☐ | — | ☐ | — | hoy |
-| F2 Movimiento armónico simple | ☐ | ☐ | ☐ | — | 🔒 |
+| F2 Movimiento armónico simple | ☑ | ☐ | ☐ | 4/5 | ✅ (28 nov) |
 | F3 Péndulos, amortiguadas y forzadas | ☐ | — | ☐ | — | 🔒 |
 | F4 Repaso P2 | ☐ | — | ☐ | — | 🔒 |
 | F5 Repaso P3 + gravitación | ☐ | — | ☐ | — | 🔒 |
 | F6 Repaso P1 | ☐ | — | ☐ | — | 🔒 |
-| F7 Simulacro final | — | — | — | —/100 | 🔒 |
+| F7 Simulacro de Bloque Neón | — | — | — | —% | 🔒 |
 
 > El progreso real vive en el plan-artifact. Al 24 de noviembre: M1 4/5, M2 5/5, M3 4/5, M4 4/5, M5 5/5; M6 y M7 sin quiz (van en F3); M8 sin terminar.
 
