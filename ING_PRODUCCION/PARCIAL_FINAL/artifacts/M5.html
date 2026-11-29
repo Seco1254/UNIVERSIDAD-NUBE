@@ -1,0 +1,599 @@
+<title>M5 Control de piso</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: piso de planta. Una columna (≤ 920px) sobre piso gris acero, como el plan: teoría con las estaciones dibujadas y la tabla del mejor caso, taller con chequeo de respuestas y quiz guardado. Exprés: sin lab. */
+:root{
+  --floor:#e9ecef; --panel:#ffffff; --ink:#16191d; --muted:#59616b; --rule:#d3d8de; --line:rgba(22,25,29,.06);
+  --accent:#d24a0f; --accent-ink:#ffffff; --accent-soft:#fde3d4;
+  --safety:#ffd23f; --safety-ink:#2b2300;
+  --red:#c0352b; --red-soft:#f9e1de; --green:#1d7a4f; --green-soft:#d9f0e4; --orange:#b4600b;
+  --s1:#2f6fd6; --s2:#d24a0f; --s3:#1d8a5a; --s4:#8a4fd1; --s5:#b8860b; --s6:#c2367a;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --floor:#111316; --panel:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238; --line:rgba(231,233,236,.04);
+    --accent:#ff8a4f; --accent-ink:#111316; --accent-soft:#3a2216;
+    --safety:#6b5800; --safety-ink:#fff4c4;
+    --red:#ff8b80; --red-soft:#3a1d1b; --green:#5fd29b; --green-soft:#13301f; --orange:#f0a95a;
+    --s1:#6fa3ff; --s2:#ff8a4f; --s3:#4fd194; --s4:#b996ff; --s5:#e6c25a; --s6:#ff7fb6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --floor:#111316; --panel:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238; --line:rgba(231,233,236,.04);
+  --accent:#ff8a4f; --accent-ink:#111316; --accent-soft:#3a2216;
+  --safety:#6b5800; --safety-ink:#fff4c4;
+  --red:#ff8b80; --red-soft:#3a1d1b; --green:#5fd29b; --green-soft:#13301f; --orange:#f0a95a;
+  --s1:#6fa3ff; --s2:#ff8a4f; --s3:#4fd194; --s4:#b996ff; --s5:#e6c25a; --s6:#ff7fb6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--floor); background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 64px); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.6}
+.wrap{max-width:920px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:28px 64px; display:grid; grid-template-columns:minmax(0,1fr); gap:40px}
+.wrap > *, section{min-width:0}
+h1,h2,h3,h4{font-family:var(--f-display); text-wrap:balance; margin:0; line-height:1.08}
+h1{font-size:clamp(2.6rem,9vw,4.4rem); font-weight:800; text-transform:uppercase}
+h2{font-size:1.9rem; font-weight:700; text-transform:uppercase}
+h3{font-size:1.35rem; font-weight:700}
+h4{font-size:1.1rem; font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+.eyebrow{font-family:var(--f-mono); font-size:.76rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+.prose{max-width:68ch}
+b{font-weight:700}
+
+.top{display:grid; gap:12px; border-top:6px solid var(--ink); padding-top:16px}
+.hazard{height:8px; background:repeating-linear-gradient(-45deg,var(--safety) 0 10px,var(--ink) 10px 20px); border-radius:2px; max-width:220px}
+.lede{font-size:1.08rem; max-width:64ch}
+.nav{display:flex; flex-wrap:wrap; gap:8px}
+.nav a{font-family:var(--f-mono); font-size:.8rem; text-decoration:none; color:var(--ink); border:1px solid var(--rule); background:var(--panel); padding:5px 10px; border-radius:var(--r)}
+.nav a:hover{border-color:var(--accent)}
+.meta{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.88rem; color:var(--muted)}
+
+.sec-title{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; align-items:baseline; border-top:3px solid var(--ink); padding-top:12px}
+.sec-num{font-family:var(--f-display); font-weight:800; font-size:2.6rem; line-height:.8; color:var(--accent)}
+.sec-title p{grid-column:2; color:var(--muted); max-width:66ch}
+section{display:grid; gap:22px}
+.block{display:grid; gap:12px}
+
+.tw{overflow-x:auto; border:1px solid var(--rule); border-radius:var(--r); background:var(--panel)}
+table{border-collapse:collapse; width:100%; font-size:.92rem}
+th,td{text-align:left; padding:8px 11px; border-bottom:1px solid var(--rule); vertical-align:top}
+th{font-family:var(--f-mono); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:500; background:var(--floor); white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono, .num{font-family:var(--f-mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+tr.no td{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--red)}
+tr.close td{border-bottom:2px solid var(--ink)}
+
+.eq{display:grid; gap:4px; background:var(--panel); border:1px solid var(--rule); border-left:5px solid var(--accent); border-radius:var(--r); padding:12px 16px}
+.eq > span:first-child{font-family:var(--f-mono); font-size:1.05rem; font-weight:600}
+.eq > span + span{font-size:.92rem; color:var(--muted)}
+
+.wx{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); overflow:hidden}
+.wx-head{padding:12px 16px; border-bottom:1px solid var(--rule); background:var(--floor); display:grid; gap:6px}
+.tag{font-family:var(--f-mono); font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:600}
+.steps{list-style:none; margin:0; padding:0; counter-reset:st}
+.steps > li{display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:10px; padding:12px 16px; border-bottom:1px dashed var(--rule); counter-increment:st}
+.steps > li:last-child{border-bottom:0}
+.steps > li::before{content:counter(st); font-family:var(--f-display); font-weight:800; font-size:1.4rem; color:var(--accent); line-height:1.1}
+.stp{display:grid; gap:4px; min-width:0}
+.stp .why{color:var(--muted); font-size:.92rem}
+.stp .calc{font-family:var(--f-mono); font-size:.92rem; background:var(--floor); border-radius:4px; padding:6px 10px; overflow-x:auto}
+.wx-res{padding:12px 16px; background:var(--accent-soft); font-weight:600}
+
+.fig{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:10px; overflow-x:auto}
+.fig svg{display:block; max-width:100%; height:auto; margin:0 auto}
+.fig figcaption{font-size:.85rem; color:var(--muted); margin-top:6px; text-align:center}
+figure{margin:0}
+svg text{font-family:var(--f-mono)}
+.g-edge{stroke:var(--muted); stroke-width:1.6; fill:none}
+.g-node{fill:var(--panel); stroke:var(--ink); stroke-width:2}
+.g-lbl{fill:var(--ink); font-size:14px; font-weight:600; text-anchor:middle; dominant-baseline:central}
+.g-t{fill:var(--muted); font-size:11px; text-anchor:middle}
+.ah{fill:var(--muted)}
+.bar-bg{fill:var(--floor); stroke:var(--rule)}
+.bar-txt{fill:var(--ink); font-size:12px}
+.bar-c{stroke:var(--red); stroke-width:2; stroke-dasharray:5 4}
+.bar-c-t{fill:var(--red); font-size:11px}
+.stn-1{fill:var(--s1)} .stn-2{fill:var(--s2)} .stn-3{fill:var(--s3)} .stn-4{fill:var(--s4)} .stn-5{fill:var(--s5)} .stn-6{fill:var(--s6)}
+.nst-1{stroke:var(--s1)} .nst-2{stroke:var(--s2)} .nst-3{stroke:var(--s3)} .nst-4{stroke:var(--s4)} .nst-5{stroke:var(--s5)} .nst-6{stroke:var(--s6)}
+.g-node.has{stroke-width:4}
+
+.recipe{background:var(--ink); color:var(--floor); border-radius:var(--r); padding:16px 18px; display:grid; gap:10px}
+.recipe h3{color:var(--floor)}
+.recipe ol{margin:0; padding-left:22px; display:grid; gap:6px}
+.recipe code{font-family:var(--f-mono); background:rgba(127,127,127,.25); padding:0 5px; border-radius:3px}
+.traps{background:var(--red-soft); border-radius:var(--r); padding:14px 16px; display:grid; gap:8px}
+.traps ul{margin:0; padding-left:20px; display:grid; gap:4px}
+
+/* Lab */
+.lab{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:14px; display:grid; gap:14px}
+.ctrls{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:end}
+.ctrl{display:grid; gap:4px; font-size:.85rem}
+.ctrl label{color:var(--muted); font-family:var(--f-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em}
+select,input[type=number],input[type=text]{font:inherit; font-family:var(--f-mono); font-size:.9rem; background:var(--floor); color:var(--ink); border:1px solid var(--rule); border-radius:4px; padding:6px 8px}
+input[type=number]{width:6.5em}
+.btn{display:inline-flex; align-items:center; gap:6px; font-family:var(--f-body); font-weight:600; font-size:.92rem; padding:8px 13px; border-radius:var(--r); background:var(--accent); color:var(--accent-ink); border:0; cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5; cursor:default; filter:none}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--rule)}
+.lab-grid{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px}
+.say{background:var(--floor); border-radius:var(--r); padding:10px 12px; font-size:.95rem; min-height:3.2em}
+.kpis{display:flex; flex-wrap:wrap; gap:8px 22px}
+.kpi{display:grid}
+.kpi b{font-family:var(--f-display); font-size:1.6rem; line-height:1; font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem; color:var(--muted)}
+
+/* Taller */
+.prob{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); display:grid; overflow:hidden}
+.prob-head{padding:14px 16px; display:grid; gap:8px; border-bottom:1px solid var(--rule)}
+.prob-body{padding:14px 16px; display:grid; gap:14px}
+.src{font-family:var(--f-mono); font-size:.72rem; color:var(--muted)}
+.lit{display:grid; gap:8px; border-left:3px solid var(--rule); padding-left:12px}
+.lit.ok{border-left-color:var(--green)} .lit.bad{border-left-color:var(--red)}
+.lit-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.lit-row label{font-size:.85rem; color:var(--muted)}
+.grid-in{display:flex; flex-wrap:wrap; gap:6px 10px}
+.grid-in span{display:inline-flex; gap:4px; align-items:center; font-family:var(--f-mono); font-size:.85rem}
+.grid-in input{width:3.4em}
+.fb{font-size:.88rem}
+.fb.ok{color:var(--green)} .fb.bad{color:var(--red)}
+.reveals{display:grid; gap:8px}
+details.rev{border:1px solid var(--rule); border-radius:var(--r); background:var(--floor)}
+details.rev summary{cursor:pointer; padding:8px 12px; font-weight:600; font-size:.92rem}
+.rev-body{padding:4px 14px 14px; display:grid; gap:10px; font-size:.95rem}
+
+/* Quiz */
+.quiz{display:grid; gap:14px}
+fieldset.q{border:1px solid var(--rule); border-radius:var(--r); background:var(--panel); padding:14px 16px; margin:0; display:grid; gap:10px; min-width:0}
+fieldset.q legend{display:flex; gap:10px; align-items:flex-start; padding:0; font-weight:600; float:left; width:100%}
+.qn{font-family:var(--f-display); font-size:1.5rem; line-height:1; color:var(--accent)}
+.kind{font-family:var(--f-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:500}
+.qfig{clear:both}
+.qopts{display:grid; gap:6px; clear:both}
+.qopt{display:flex; gap:10px; align-items:flex-start; padding:7px 10px; border:1px solid var(--rule); border-radius:var(--r); cursor:pointer}
+.qopt:hover{border-color:var(--accent)}
+.qopt.right{border-color:var(--green); background:var(--green-soft)}
+.qopt.wrong{border-color:var(--red); background:var(--red-soft)}
+.qexp{font-size:.92rem; padding:8px 10px; border-radius:var(--r)}
+.qexp.ok{background:var(--green-soft)} .qexp.no{background:var(--red-soft)}
+.qrow{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.result{border-radius:var(--r); padding:14px 16px; display:grid; gap:8px}
+.result.pass{background:var(--green-soft)} .result.fail{background:var(--red-soft)}
+.score{font-family:var(--f-display); font-size:2.4rem; font-weight:800; line-height:1}
+.attempts{display:grid; gap:6px}
+.att{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:8px 12px}
+.pill{font-size:.75rem; font-weight:600; padding:2px 9px; border-radius:99px}
+.pill.ok{background:var(--green-soft); color:var(--green)} .pill.no{background:var(--red-soft); color:var(--red)}
+footer{font-size:.85rem; color:var(--muted); border-top:1px solid var(--rule); padding-top:14px; display:grid; gap:4px}
+
+.block,.prob-head,.prob-body,.rev-body,.lit,.lab,.stp,section,.quiz,fieldset.q,.result{grid-template-columns:minmax(0,1fr)}
+svg{max-width:100%; height:auto}
+.ch-d{stroke:var(--ink); stroke-width:2.2; fill:none}
+.ch-dot{fill:var(--ink)}
+.ch-p{fill:var(--s1)}
+.ch-i{stroke:var(--s3); stroke-width:2.2; fill:none}
+.ch-idot{fill:var(--s3)}
+.ch-neg{fill:var(--red)}
+.ch-ss{stroke:var(--s5); stroke-width:1.6; stroke-dasharray:4 3}
+.ch-axis{stroke:var(--rule)}
+.ch-t{fill:var(--muted); font-size:11px}
+.leg{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted)}
+.leg i{display:inline-block; width:14px; height:4px; vertical-align:middle; margin-right:6px; border-radius:2px}
+td.bad{color:var(--red); font-weight:700}
+.cost{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px}
+.cost div{background:var(--floor); border-radius:var(--r); padding:8px 10px; display:grid}
+.cost b{font-family:var(--f-mono); font-size:.95rem; font-variant-numeric:tabular-nums}
+.cost span{font-size:.75rem; color:var(--muted)}
+.cost .tot{background:var(--accent-soft)}
+@media (max-width:700px){ .lab-grid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:560px){ .steps > li{grid-template-columns:1.6rem minmax(0,1fr); padding:10px 12px} .sec-title{grid-template-columns:minmax(0,1fr)} .sec-title p{grid-column:1} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hazard" aria-hidden="true"></div>
+    <p class="eyebrow">IIND-2205 · Parcial final · Módulo 5 · exprés</p>
+    <h1>Control de piso</h1>
+    <p class="lede">CONWIP y la ley de Little: cuánto produce una línea, dónde está el cuello de botella y cuántas unidades conviene tener dentro del sistema. Versión exprés: teoría, taller con los repasos y quiz, sin lab.</p>
+    <div class="meta"><span>≈ 1 h 15 en total</span><span>Teoría 30 min · Taller 35 min · Quiz 10 min</span></div>
+    <nav class="nav" aria-label="Secciones"><a href="#teoria">1 · Teoría</a><a href="#taller">2 · Taller</a><a href="#quiz">3 · Quiz</a></nav>
+  </header>
+
+  <section id="teoria" aria-labelledby="t-h">
+    <div class="sec-title"><span class="sec-num">1</span><h2 id="t-h">Teoría</h2><p>Seis ideas con ejemplos de la clase y del repaso de 2026-20 (Krispo). Al final, la receta para el examen.</p></div>
+
+    <div class="block">
+      <h3>Símbolos de este módulo</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Símbolo</th><th>Se lee</th><th>Qué es</th><th>Unidades</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">WIP</td><td>«wip» (<i>work in process</i>)</td><td>Unidades que están dentro del sistema en un momento. En CONWIP es fijo: es el número de tarjetas.</td><td>und</td></tr>
+          <tr><td class="mono">TH</td><td>«te hache» (<i>throughput</i>)</td><td>Tasa de salida: unidades terminadas por minuto.</td><td>und/min</td></tr>
+          <tr><td class="mono">TS</td><td>«te ese»</td><td>Tiempo que una unidad pasa dentro del sistema (procesándose y esperando).</td><td>min</td></tr>
+          <tr><td class="mono">t</td><td>«te»</td><td>Tiempo que tarda <b>una</b> máquina en procesar una unidad.</td><td>min/und</td></tr>
+          <tr><td class="mono">n</td><td>«ene»</td><td>Número de máquinas iguales que trabajan en paralelo en una estación.</td><td>máquinas</td></tr>
+          <tr><td class="mono">r<sub>b</sub></td><td>«erre be»</td><td>Tasa del cuello de botella: la menor tasa entre las estaciones. Es lo máximo que puede producir el sistema.</td><td>und/min</td></tr>
+          <tr><td class="mono">T<sub>0</sub></td><td>«te cero»</td><td>Tiempo mínimo en el sistema: lo que tarda una unidad si nunca espera (suma de tiempos por la ruta).</td><td>min</td></tr>
+          <tr><td class="mono">W<sub>0</sub></td><td>«doble ve cero»</td><td>WIP crítico: W<sub>0</sub> = r<sub>b</sub> · T<sub>0</sub>.</td><td>und</td></tr>
+          <tr><td class="mono">%r<sub>b</sub>, %T<sub>0</sub></td><td>«por ciento de»</td><td>TH / r<sub>b</sub> y TS / T<sub>0</sub>: qué tan cerca estás del máximo y del mínimo.</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
+      <h3>1. Push, pull y CONWIP</h3>
+      <p class="prose">En un sistema <b>push</b> el material entra según un plan, aunque la planta esté llena. En uno <b>pull</b> solo entra cuando algo sale. <b>CONWIP</b> (<i>constant work in process</i>) es un pull sencillo: hay un número fijo de tarjetas; cada unidad que entra lleva una y, cuando una unidad terminada sale, su tarjeta vuelve al inicio y deja entrar otra. Así el WIP siempre es el mismo.</p>
+    </div>
+
+    <div class="block">
+      <h3>2. La ley de Little</h3>
+      <div class="eq"><span>WIP = TH × TS</span><span>Si hay 3 unidades adentro y cada una se demora 60 min, sale en promedio 1 cada 20 min: TH = 3/60 = 0,05 und/min. Sirve para despejar cualquiera de las tres.</span></div>
+    </div>
+
+    <div class="block">
+      <h3>3. Tasa de cada estación y cuello de botella</h3>
+      <p class="prose">Una máquina que tarda t minutos hace 1/t unidades por minuto. Si una estación tiene varias máquinas trabajando en paralelo, sus tasas se suman. La estación con la menor tasa es el <b>cuello de botella</b> y su tasa, r<sub>b</sub>, es lo máximo que puede sacar el sistema.</p>
+      <div class="eq"><span>Máquinas iguales: tasa = n / t&nbsp;&nbsp;&nbsp;&nbsp;Máquinas distintas: tasa = 1/t<sub>1</sub> + 1/t<sub>2</sub> + …&nbsp;&nbsp;&nbsp;&nbsp;r<sub>b</sub> = mín(tasas)</span><span>Para pasar a und/hora multiplica por 60; a und/día, por los minutos productivos del día (resta los descansos); a und/mes, por los días del mes.</span></div>
+      <figure class="fig" id="fig-krispo"><figcaption>Krispo (repaso 2026-20): número de máquinas y minutos por unidad de cada estación.</figcaption></figure>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 1 · Krispo</span><p>Mezclado: 2 máquinas de 12 min; laminado: 3 de 15; horneado: 4 de 32; empaque: 2 de 5. ¿Cuál es el cuello de botella?</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>Tasa de cada estación = n / t.</b><span class="why">Por qué: las máquinas de una estación trabajan en paralelo.</span><span class="calc">A: 2/12 = 0,1667&nbsp;&nbsp;B: 3/15 = 0,2&nbsp;&nbsp;C: 4/32 = 0,125&nbsp;&nbsp;D: 2/5 = 0,4 (und/min)</span></div></li>
+          <li><div class="stp"><b>La menor manda.</b><span class="why">Ninguna estación puede sacar más de lo que le llega del horneado.</span><span class="calc">r<sub>b</sub> = 0,125 und/min = 7,5 und/hora → horneado (C)</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: el horneado es el cuello de botella, con 0,125 und/min.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>4. El tiempo mínimo en el sistema T<sub>0</sub></h3>
+      <p class="prose">Si una unidad nunca espera, tarda la suma de los tiempos de <b>una</b> máquina de cada estación por la que pasa. Ojo: tener 4 hornos no hace que cada galleta se hornee más rápido (sigue tardando 32 min); solo deja hornear 4 a la vez. Si el proceso tiene ramas en paralelo (dos partes que se hacen al tiempo y luego se juntan), la unidad espera a la rama más larga: se toma el <b>máximo</b> de las ramas.</p>
+      <div class="eq"><span>T<sub>0</sub> = suma de t por la ruta&nbsp;&nbsp;&nbsp;&nbsp;con ramas: … + máx(rama 1, rama 2) + …</span><span>Krispo: T<sub>0</sub> = 12 + 15 + 32 + 5 = 64 min. Gibsoff (taller T2): T<sub>0</sub> = 28 + máx(25; 30 + 35) + 38 + máx(22; 21) + 27 = 180 min.</span></div>
+    </div>
+
+    <div class="block">
+      <h3>5. El WIP crítico y el mejor caso</h3>
+      <p class="prose">Con poco WIP, cada unidad pasa sin esperar (TS = T<sub>0</sub>) pero las máquinas están desocupadas: TH = WIP/T<sub>0</sub> sube con cada tarjeta que agregas. Llega un punto en que el cuello de botella ya está siempre ocupado: TH no sube más (se queda en r<sub>b</sub>) y cada tarjeta extra solo agrega espera. Ese punto es el <b>WIP crítico</b>.</p>
+      <div class="eq"><span>W<sub>0</sub> = r<sub>b</sub> × T<sub>0</sub></span><span>Si W ≤ W<sub>0</sub>: TS = T<sub>0</sub> y TH = W / T<sub>0</sub>.&nbsp;&nbsp;Si W ≥ W<sub>0</sub>: TH = r<sub>b</sub> y TS = W / r<sub>b</sub>.&nbsp;&nbsp;Espera = TS − T<sub>0</sub>.</span></div>
+      <p class="prose"><b>Si W<sub>0</sub> no es entero</b> (por ejemplo 8,57): el <b>máximo</b> WIP con el tiempo mínimo en el sistema es ⌊W<sub>0</sub>⌋ = 8, y el <b>mínimo</b> WIP con la tasa máxima es ⌈W<sub>0</sub>⌉ = 9. Si es entero, las dos respuestas son W<sub>0</sub>.</p>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 2 · Krispo, tabla del mejor caso</span><p>Con r<sub>b</sub> = 0,125 und/min y T<sub>0</sub> = 64 min. Completa la tabla para WIP = 1, 4, 8, 10 y 12.</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>WIP crítico.</b><span class="why">Por qué: separa las dos zonas de la tabla.</span><span class="calc">W<sub>0</sub> = 0,125 × 64 = 8 tarjetas</span></div></li>
+          <li><div class="stp"><b>WIP = 4 (≤ 8).</b><span class="why">Nadie espera.</span><span class="calc">TS = 64; TH = 4/64 = 0,0625; %r<sub>b</sub> = 0,0625/0,125 = 50 %; %T<sub>0</sub> = 100 %; espera = 0</span></div></li>
+          <li><div class="stp"><b>WIP = 10 (≥ 8).</b><span class="why">El cuello de botella ya no da más: se forma cola.</span><span class="calc">TH = 0,125; TS = 10/0,125 = 80; %r<sub>b</sub> = 100 %; %T<sub>0</sub> = 80/64 = 125 %; espera = 16 min</span></div></li>
+        </ol>
+        <div class="tw" style="margin:0 16px 12px" id="tab-krispo"></div>
+        <p class="wx-res">Resultado: con 8 tarjetas se logra a la vez la tasa máxima y el tiempo mínimo. Más tarjetas solo agregan espera.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>6. Peor caso y máquina adicional</h3>
+      <p class="prose"><b>Peor caso</b> (producción por lotes: cada unidad espera aunque la siguiente estación esté libre): TS = W × T<sub>0</sub> y TH = 1/T<sub>0</sub> (con una máquina por estación). <b>Máquina adicional:</b> se pone en el cuello de botella, se recalcula su tasa y el nuevo r<sub>b</sub> es la nueva mínima (puede ser otra estación).</p>
+      <div class="eq"><span>% de mejora = (r<sub>b</sub> nuevo − r<sub>b</sub> viejo) / r<sub>b</sub> viejo</span><span>Krispo con un quinto horno: horneado = 5/32 = 0,15625 → nuevo r<sub>b</sub> = 0,15625 (sigue siendo el horneado), mejora = 25 %, nuevo W<sub>0</sub> = 0,15625 × 64 = 10. Para que deje de ser cuello necesita superar al mezclado (0,1667): con 6 hornos, 6/32 = 0,1875. Son 2 adicionales.</span></div>
+    </div>
+
+    <div class="recipe">
+      <h3>Receta para el examen</h3>
+      <ol>
+        <li>Tasa de cada estación: <code>n/t</code> (o <code>Σ 1/tᵢ</code> si las máquinas son distintas). <code>r<sub>b</sub></code> = la menor; esa estación es el cuello de botella.</li>
+        <li><code>T<sub>0</sub></code> = suma de los t de una máquina por estación siguiendo la ruta; en ramas paralelas, el máximo.</li>
+        <li><code>W<sub>0</sub> = r<sub>b</sub> · T<sub>0</sub></code>. Si no es entero: ⌊W<sub>0</sub>⌋ para TS mínimo y ⌈W<sub>0</sub>⌉ para TH máximo.</li>
+        <li>Tabla del mejor caso en Excel: <code>TH = SI(W &lt; W0; W/T0; rb)</code>, <code>TS = SI(W &lt; W0; T0; W/TH)</code>, <code>%rb = TH/rb</code>, <code>%T0 = TS/T0</code>, <code>espera = TS − T0</code>.</li>
+        <li>Unidades: und/min × 60 = und/hora; × minutos productivos del día = und/día; × días = und/mes.</li>
+      </ol>
+    </div>
+    <div class="traps">
+      <h4>Trampas frecuentes</h4>
+      <ul>
+        <li>Dividir el t entre el número de máquinas para calcular T<sub>0</sub>. Las máquinas en paralelo aumentan la tasa, no hacen más rápida cada unidad.</li>
+        <li>Sumar las ramas paralelas en T<sub>0</sub> en vez de tomar la más larga.</li>
+        <li>Olvidar el descanso al pasar a producción por día.</li>
+        <li>Poner la máquina adicional en una estación que no es el cuello de botella: no cambia nada.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="taller" aria-labelledby="w-h">
+    <div class="sec-title"><span class="sec-num">2</span><h2 id="w-h">Taller</h2><p>El repaso de 2026-20, la actividad de tu sección de 2026-20 con su solución oficial y el repaso de 2026-10. Si vas corto de tiempo, haz T1 y T2.</p></div>
+    <div id="problems" class="block"></div>
+  </section>
+
+  <section id="quiz" aria-labelledby="q-h">
+    <div class="sec-title"><span class="sec-num">3</span><h2 id="q-h">Quiz de paso</h2><p>5 preguntas: 3 cortas y 2 tipo parcial. Pasas con 4/5 o más. Si no, lee las explicaciones de las que fallaste y haz el Quiz B.</p></div>
+    <form id="quiz-a" class="quiz" novalidate></form>
+    <div id="res-a" hidden></div>
+    <div id="quizb-wrap" class="block" hidden>
+      <div class="sec-title" style="border-top-width:1px"><span class="sec-num" style="font-size:1.8rem">B</span><h3>Quiz B</h3><p>Preguntas nuevas sobre lo mismo.</p></div>
+      <form id="quiz-b" class="quiz" novalidate></form>
+      <div id="res-b" hidden></div>
+    </div>
+    <div class="block">
+      <h3>Tus intentos</h3>
+      <div class="attempts" id="attempts"><p class="muted">Todavía no has presentado el quiz. Tus intentos aparecen aquí y quedan guardados para que Claude actualice tu plan.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Siguiente:</b> la hoja de fórmulas a mano y a dormir. Mañana a las 7:00 a. m., el final.</p>
+    <p>Fuentes: diapositivas de control de piso (ley de Little, mejor y peor caso, ejercicio Bomber), complementaria de repaso de 2026-20 (Krispo), Actividad 9 de 2026-20 con su solución oficial (Gibsoff) y repaso de 2026-10 con su Excel de solución (Doléz). Los resultados los verifiqué con un programa propio.</p>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const nf = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-CO", { maximumFractionDigits: d });
+
+function stationsSvg(st, opts = {}) {
+  const W = Math.max(360, st.length * 120 + 20), H = 120;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${opts.aria || "Estaciones en serie"}"><defs><marker id="ahs${opts.id || ""}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  st.forEach((x, i) => {
+    const cx = 20 + i * 120;
+    s += `<rect class="g-node" x="${cx}" y="14" width="96" height="92" rx="6" style="${x.hot ? "stroke:var(--accent); stroke-width:3" : ""}"/>`;
+    s += `<text class="bar-txt" x="${cx + 48}" y="32" text-anchor="middle" style="font-weight:600">${x.name}</text>`;
+    for (let k = 0; k < x.n; k++) s += `<rect class="stn-${(i % 6) + 1}" x="${cx + 10 + (k % 4) * 20}" y="${42 + Math.floor(k / 4) * 18}" width="16" height="14" rx="2"/>`;
+    s += `<text class="g-t" x="${cx + 48}" y="${98}">${x.n} × ${x.t} min</text>`;
+    if (i < st.length - 1) s += `<line class="g-edge" x1="${cx + 98}" y1="60" x2="${cx + 118}" y2="60" marker-end="url(#ahs${opts.id || ""})"/>`;
+  });
+  return s + `</svg>`;
+}
+function gibsoffSvg() {
+  const W = 640, H = 170, box = (x, y, lab) => `<rect class="g-node" x="${x}" y="${y}" width="60" height="34" rx="5"/><text class="g-lbl" x="${x + 30}" y="${y + 17}" style="font-size:12px">${lab}</text>`;
+  const ln = (x1, y1, x2, y2) => `<line class="g-edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ahg)"/>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Ruta de Gibsoff: E1, luego en paralelo E2 o E3 seguida de E4, luego E5, luego en paralelo E6 o E7, y E8"><defs><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  s += box(10, 68, "E1 · 28") + box(110, 20, "E2 · 25") + box(110, 116, "E3 · 30") + box(200, 116, "E4 · 35") + box(310, 68, "E5 · 38") + box(410, 20, "E6 · 22") + box(410, 116, "E7 · 21") + box(510, 68, "E8 · 27");
+  s += ln(70, 80, 108, 40) + ln(70, 92, 108, 128) + ln(170, 133, 198, 133) + ln(170, 37, 308, 78) + ln(260, 128, 308, 92) + ln(370, 80, 408, 40) + ln(370, 92, 408, 128) + ln(470, 37, 508, 78) + ln(470, 128, 508, 92);
+  return s + `</svg>`;
+}
+function bestTable(rb, T0, Ws, dec = 4) {
+  const W0 = rb * T0;
+  return `<div class="tw"><table><thead><tr><th>WIP</th><th>TH (und/min)</th><th>%rb</th><th>TS (min)</th><th>%T0</th><th>Espera (min)</th></tr></thead><tbody>${Ws.map((w) => { const TH = w < W0 ? w / T0 : rb, TS = w < W0 ? T0 : w / rb; return `<tr><td class="mono">${w}</td><td class="mono">${nf(TH, dec)}</td><td class="mono">${nf(TH / rb * 100, 1)} %</td><td class="mono">${nf(TS, 2)}</td><td class="mono">${nf(TS / T0 * 100, 1)} %</td><td class="mono">${nf(TS - T0, 2)}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+const KR = [{ name: "A Mezclado", n: 2, t: 12 }, { name: "B Laminado", n: 3, t: 15 }, { name: "C Horneado", n: 4, t: 32, hot: true }, { name: "D Empaque", n: 2, t: 5 }];
+$("#fig-krispo").insertAdjacentHTML("afterbegin", stationsSvg(KR, { id: "k", aria: "Krispo: mezclado 2 máquinas de 12 min, laminado 3 de 15, horneado 4 de 32 y empaque 2 de 5" }));
+$("#tab-krispo").outerHTML = bestTable(0.125, 64, [1, 4, 8, 10, 12]);
+
+/* ---------- Taller ---------- */
+const GIB = { 1: [4, 28], 2: [3, 25], 3: [5, 30], 4: [6, 35], 5: [2, 38], 6: [3, 22], 7: [1, 21], 8: [2, 27] };
+const gibRb = Math.min(...Object.values(GIB).map(([n, t]) => n / t)), gibT0 = 28 + Math.max(25, 30 + 35) + 38 + Math.max(22, 21) + 27;
+const DOL = { A: [16, 20, 19, 22], B: [11, 9, 13], C: [12, 10, 7], D: [5, 8] }, DOL2 = { A: [16, 20, 19, 22, 15], B: [11, 9, 13, 8], C: [12, 10, 7, 13], D: [5, 8, 11] };
+const rate = (ts) => ts.reduce((a, t) => a + 1 / t, 0);
+const dolRb = Math.min(...Object.values(DOL).map(rate)), dolRb2 = Math.min(...Object.values(DOL2).map(rate));
+const avg = (ts) => ts.reduce((a, b) => a + b, 0) / ts.length;
+const dol3 = Object.fromEntries(Object.entries(DOL2).map(([k, ts]) => [k, ts.length / avg(ts)])), dolRb3 = Math.min(...Object.values(dol3)), dolT03 = Object.values(DOL2).reduce((a, ts) => a + avg(ts), 0);
+const PROBS = [
+  { id: "T1", title: "Krispo: galletas empacadas", src: "Complementaria de repaso de control de piso y proyectos, 2026-20",
+    fig: () => stationsSvg(KR, { id: "t1", aria: "Estaciones de Krispo" }),
+    text: "Cuatro estaciones en serie, con máquinas idénticas en paralelo dentro de cada una (figura). La empresa trabaja con CONWIP. a) Tasa de cada estación y tasa máxima del sistema. b) Cuello de botella. c) Mínimo tiempo total del proceso y WIP crítico. d) Tabla del mejor caso para WIP = 1, 2, 4, 6, 8, 10 y 12, y número máximo de tarjetas con el mínimo tiempo y mínimo de tarjetas con la tasa máxima. e) Si compran una máquina más para el cuello de botella: nueva tasa máxima, % de mejora, nuevo WIP crítico y cuántas máquinas adicionales harían que deje de ser el cuello.",
+    lits: [
+      { q: "a) Tasa máxima del sistema (und/min, tres decimales)", ans: 0.125, tol: 0.0006, unit: "und/min" },
+      { q: "c) Mínimo tiempo total del proceso T0", ans: 64, tol: 0, unit: "min" },
+      { q: "c) WIP crítico", ans: 8, tol: 0.01, unit: "und" },
+      { q: "d) TS con WIP = 12", ans: 96, tol: 0.01, unit: "min" },
+      { q: "d) Tiempo promedio de espera con WIP = 10", ans: 16, tol: 0.01, unit: "min" },
+      { q: "e) Nueva tasa máxima (und/min, cinco decimales)", ans: 0.15625, tol: 0.00001, unit: "und/min" },
+      { q: "e) Porcentaje de mejora", ans: 25, tol: 0.05, unit: "%" },
+      { q: "e) Nuevo WIP crítico", ans: 10, tol: 0.01, unit: "und" },
+      { q: "e) ¿Cuántas máquinas adicionales (en total) para que el horneado deje de ser el cuello?", ans: 2, tol: 0, unit: "máquinas" }
+    ],
+    hints: ["Tasas: 2/12, 3/15, 4/32 y 2/5. T0 suma un solo tiempo por estación.", "Para que el horneado deje de ser el cuello, su tasa n/32 tiene que superar la del mezclado, 2/12 = 0,1667."],
+    sol: () => `<p><b>a, b)</b> Tasas: A 0,1667; B 0,2; C 0,125; D 0,4 und/min. r<sub>b</sub> = <b>0,125 und/min</b> (7,5 und/h): el cuello es el <b>horneado</b>, la de menor tasa.</p>
+      <p><b>c)</b> T<sub>0</sub> = 12 + 15 + 32 + 5 = <b>64 min</b>; W<sub>0</sub> = 0,125 × 64 = <b>8</b>.</p>
+      <p><b>d)</b></p>${bestTable(0.125, 64, [1, 2, 4, 6, 8, 10, 12], 5)}
+      <p>Como W<sub>0</sub> = 8 es entero, el máximo de tarjetas con el tiempo mínimo y el mínimo con la tasa máxima son ambos <b>8</b>.</p>
+      <p><b>e)</b> Horneado con 5 máquinas: 5/32 = 0,15625, que sigue siendo la menor → nuevo r<sub>b</sub> = <b>0,15625</b>; mejora = (0,15625 − 0,125)/0,125 = <b>25 %</b>; nuevo W<sub>0</sub> = 0,15625 × 64 = <b>10</b>. Para dejar de ser el cuello: n/32 &gt; 0,1667 → n ≥ 6, es decir <b>2 adicionales</b> (con 6, el cuello pasa a ser el mezclado).</p>`,
+    res: "rb = 0,125 und/min (horneado); T0 = 64 min; W0 = 8; con una máquina más: 0,15625, +25 %, W0 = 10; 2 máquinas para que deje de ser el cuello." },
+  { id: "T2", title: "Gibsoff: guitarras eléctricas", src: "Actividad 9 de tu sección, 2026-20, con solución oficial (la verifiqué)",
+    fig: () => `<div class="tw"><table><thead><tr><th>Estación</th><th>Máquinas</th><th>t (min/und)</th></tr></thead><tbody>${Object.entries(GIB).map(([k, [n, t]]) => `<tr><td class="mono">E${k}</td><td class="mono">${n}</td><td class="mono">${t}</td></tr>`).join("")}</tbody></table></div><div style="margin-top:10px">${gibsoffSvg()}</div>`,
+    text: "Ocho estaciones con máquinas idénticas en paralelo y la ruta de la figura (E2 trabaja en paralelo con E3 → E4, y E6 en paralelo con E7). CONWIP, mejor caso, 20 días al mes y 2 turnos de 8 horas. a) Cuello de botella. b) Tiempo mínimo de permanencia. c) Mínimo WIP para la tasa máxima. d) Máximo WIP que minimiza el tiempo en el sistema.",
+    lits: [
+      { q: "a) ¿Qué estación es el cuello de botella? (número)", ans: 7, tol: 0, unit: "E" },
+      { q: "a) Tasa máxima del sistema en und/hora (tres decimales)", ans: gibRb * 60, tol: 0.002, unit: "und/h" },
+      { q: "b) Tiempo mínimo de permanencia T0", ans: gibT0, tol: 0, unit: "min" },
+      { q: "c) Mínimo WIP que logra la tasa máxima", ans: 9, tol: 0, unit: "und" },
+      { q: "d) Máximo WIP que minimiza el tiempo en el sistema", ans: 8, tol: 0, unit: "und" }
+    ],
+    hints: ["Tasas n/t: E5 = 2/38 = 0,0526 y E7 = 1/21 = 0,0476 son las más bajas.", "T0 = 28 + máx(25; 30 + 35) + 38 + máx(22; 21) + 27. W0 = rb × T0 no da entero."],
+    sol: () => `<p><b>a)</b> Tasas: ${Object.entries(GIB).map(([k, [n, t]]) => `E${k} ${nf(n / t, 4)}`).join("; ")}. La menor es <b>E7</b>: r<sub>b</sub> = 1/21 = 0,0476 und/min = <b>${nf(gibRb * 60, 3)} und/h</b>.</p>
+      <p><b>b)</b> T<sub>0</sub> = 28 + máx(25; 30 + 35) + 38 + máx(22; 21) + 27 = 28 + 65 + 38 + 22 + 27 = <b>180 min</b>.</p>
+      <p><b>c, d)</b> W<sub>0</sub> = 0,0476 × 180 = 8,57, que no es entero: mínimo WIP con la tasa máxima = ⌈8,57⌉ = <b>9</b>; máximo WIP con el tiempo mínimo = ⌊8,57⌋ = <b>8</b>.</p>${bestTable(gibRb, gibT0, [1, 4, 8, 9, 10, 15, 20])}
+      <p class="muted">En el literal f, la solución oficial mueve una máquina de la estación 4 (la de mayor tasa) a la 7. Supone que las máquinas sirven en cualquier estación: es la interpretación del profe.</p>`,
+    res: "Cuello E7 (2,857 und/h); T0 = 180 min; W0 = 8,57 → 9 para TH máxima y 8 para TS mínimo." },
+  { id: "T3", title: "Doléz: máquinas distintas en una estación", src: "Complementaria de control de piso, 2026-10 (en el enunciado dice «varillas»: es un medicamento)",
+    fig: () => `<div class="tw"><table><thead><tr><th>Estación</th><th>Tiempos de sus máquinas (min/und)</th></tr></thead><tbody>${Object.entries(DOL).map(([k, ts]) => `<tr><td class="mono">${k}</td><td class="mono">${ts.join(" · ")}</td></tr>`).join("")}</tbody></table></div>`,
+    text: "Cuatro estaciones en serie; dentro de cada estación las máquinas trabajan en paralelo pero tienen tiempos distintos. a) Tasa de cada estación y tasa máxima. b) Cuello de botella. d) Se compra una máquina más por estación, de 15, 8, 13 y 11 min para A, B, C y D: nueva tasa máxima y % de mejora. e) Después se igualan los tiempos dentro de cada estación al promedio de sus máquinas: tasa máxima, WIP crítico y tiempo total del proceso.",
+    lits: [
+      { q: "a) Tasa máxima del sistema (und/min, cuatro decimales)", ans: dolRb, tol: 0.0002, unit: "und/min" },
+      { q: "d) Nueva tasa máxima (cuatro decimales)", ans: dolRb2, tol: 0.0002, unit: "und/min" },
+      { q: "d) Porcentaje de mejora (dos decimales)", ans: (dolRb2 - dolRb) / dolRb * 100, tol: 0.05, unit: "%" },
+      { q: "e) Tiempo total del proceso T0 (dos decimales)", ans: dolT03, tol: 0.01, unit: "min" },
+      { q: "e) WIP crítico (dos decimales)", ans: dolRb3 * dolT03, tol: 0.02, unit: "und" }
+    ],
+    hints: ["Con máquinas distintas, la tasa de la estación es Σ 1/tᵢ. Estación A: 1/16 + 1/20 + 1/19 + 1/22.", "En e), cada estación tiene n máquinas con el tiempo promedio: tasa = n / promedio. T0 = suma de los promedios."],
+    sol: () => `<p><b>a, b)</b> Tasas (Σ 1/tᵢ): ${Object.entries(DOL).map(([k, ts]) => `${k} ${nf(rate(ts), 4)}`).join("; ")}. La menor es la de <b>A</b>: r<sub>b</sub> = <b>${nf(dolRb, 4)} und/min</b>.</p>
+      <p><b>d)</b> Con la máquina extra: ${Object.entries(DOL2).map(([k, ts]) => `${k} ${nf(rate(ts), 4)}`).join("; ")}. Nuevo r<sub>b</sub> = <b>${nf(dolRb2, 4)}</b> (sigue siendo A); mejora = <b>${nf((dolRb2 - dolRb) / dolRb * 100, 2)} %</b>.</p>
+      <p><b>e)</b> Promedios: ${Object.entries(DOL2).map(([k, ts]) => `${k} ${nf(avg(ts), 2)}`).join("; ")}. Tasas n/promedio: ${Object.entries(dol3).map(([k, r]) => `${k} ${nf(r, 4)}`).join("; ")} → r<sub>b</sub> = ${nf(dolRb3, 4)}. T<sub>0</sub> = <b>${nf(dolT03, 2)} min</b>; W<sub>0</sub> = ${nf(dolRb3, 4)} × ${nf(dolT03, 2)} = <b>${nf(dolRb3 * dolT03, 2)}</b> → 12 tarjetas para TS mínimo y 13 para TH máxima.</p>
+      <p class="muted">En el literal c, el Excel de la solución toma como «mínimo tiempo total del proceso» la suma de la máquina más rápida de cada estación (16 + 9 + 7 + 5 = 37 min). Tenlo presente si te lo preguntan así.</p>`,
+    res: `rb = ${nf(dolRb, 4)} (A); con máquinas extra ${nf(dolRb2, 4)} (+${nf((dolRb2 - dolRb) / dolRb * 100, 2)} %); con promedios T0 = ${nf(dolT03, 2)} min y W0 = ${nf(dolRb3 * dolT03, 2)}.` }
+];
+function parseCands(s) {
+  if (s == null) return [];
+  let v = String(s).trim().replace(/[\s$%Ee]/g, "");
+  if (!v) return [];
+  const out = new Set();
+  if (v.includes(".") && v.includes(",")) out.add(Number(v.replace(/\./g, "").replace(",", ".")));
+  else if ((v.match(/\./g) || []).length > 1) out.add(Number(v.replace(/\./g, "")));
+  else if ((v.match(/,/g) || []).length > 1) out.add(Number(v.replace(/,/g, "")));
+  else { out.add(Number(v.replace(",", "."))); if (/^\d{1,3}[.,]\d{3}$/.test(v)) out.add(Number(v.replace(/[.,]/, ""))); }
+  return [...out].filter((x) => !isNaN(x));
+}
+(function renderProblems() {
+  const box = $("#problems");
+  PROBS.forEach((P) => {
+    const a = el("article", "prob");
+    const h = el("div", "prob-head");
+    h.appendChild(el("span", "tag", P.id + " · " + P.src));
+    h.appendChild(el("h3", "", P.title));
+    const tx = el("p", "prose"); tx.innerHTML = P.text; h.appendChild(tx);
+    const fg = el("figure", "fig"); fg.innerHTML = P.fig(); h.appendChild(fg);
+    a.appendChild(h);
+    const b = el("div", "prob-body");
+    P.lits.forEach((L, li) => {
+      const d = el("div", "lit");
+      d.appendChild(el("p", "", L.q));
+      const row = el("div", "lit-row");
+      const fb = el("span", "fb");
+      const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.id = `${P.id}-${li}`; inp.style.width = "9em";
+      const lab = el("label", "", L.unit); lab.htmlFor = inp.id;
+      const btn = el("button", "btn ghost", "Revisar"); btn.type = "button";
+      btn.addEventListener("click", () => {
+        const c = parseCands(inp.value);
+        if (!c.length) { fb.className = "fb bad"; fb.textContent = "Escribe un número."; return; }
+        const ok = c.some((v) => Math.abs(v - L.ans) <= L.tol + 1e-6);
+        d.className = "lit " + (ok ? "ok" : "bad"); fb.className = "fb " + (ok ? "ok" : "bad");
+        fb.textContent = ok ? "Correcto." : "No da. Revisa el procedimiento o abre la pista.";
+      });
+      row.appendChild(inp); row.appendChild(lab); row.appendChild(btn); row.appendChild(fb); d.appendChild(row); b.appendChild(d);
+    });
+    const rv = el("div", "reveals");
+    P.hints.forEach((ht, i) => { const dd = el("details", "rev"); dd.appendChild(el("summary", "", "Pista " + (i + 1))); const bb = el("div", "rev-body"); const pp = el("p"); pp.innerHTML = ht; bb.appendChild(pp); dd.appendChild(bb); rv.appendChild(dd); });
+    const ds = el("details", "rev"); ds.appendChild(el("summary", "", "Solución paso a paso"));
+    const sb = el("div", "rev-body"); sb.innerHTML = P.sol() + `<p class="wx-res" style="border-radius:4px">Resultado: ${P.res}</p>`; ds.appendChild(sb); rv.appendChild(ds);
+    b.appendChild(rv); a.appendChild(b); box.appendChild(a);
+  });
+})();
+
+/* ---------- Quiz ---------- */
+const MOD = "M5", NEXT = "Aprobado. Ahora la hoja de fórmulas y a dormir.";
+const QUIZ = {
+  A: [
+    { k: "Conceptual", q: "En un sistema CONWIP, ¿qué se mantiene constante?",
+      o: ["La tasa de producción", "El número de unidades dentro del sistema (las tarjetas)", "El tiempo en el sistema", "El número de máquinas por estación"], a: 1,
+      e: "CONWIP = constant work in process: una unidad solo entra cuando otra sale y libera su tarjeta." },
+    { k: "Corta", fig: () => stationsSvg([{ name: "Est. 1", n: 3, t: 15 }], { id: "qa2", aria: "Estación con 3 máquinas de 15 minutos" }), q: "Una estación tiene 3 máquinas idénticas en paralelo y cada una tarda 15 min por unidad. ¿Cuál es su tasa?",
+      o: ["0,2 und/min", "5 und/min", "0,0667 und/min", "45 und/min"], a: 0,
+      e: "Tasa = n/t = 3/15 = 0,2 und/min (12 und/hora)." },
+    { k: "Corta", q: "En el mejor caso, rb = 0,05 und/min y T0 = 60 min. ¿Cuál es el WIP crítico?",
+      o: ["3", "1.200", "0,05", "60"], a: 0,
+      e: "W0 = rb × T0 = 0,05 × 60 = 3 unidades." },
+    { k: "Tipo parcial", fig: () => stationsSvg([{ name: "A", n: 2, t: 10 }, { name: "B", n: 1, t: 8 }, { name: "C", n: 3, t: 18 }], { id: "qa4", aria: "Tres estaciones: A con 2 máquinas de 10 min, B con 1 de 8 y C con 3 de 18" }), q: "Con la línea de la figura, ¿cuál es el cuello de botella y cuánto vale T0?",
+      o: ["B; T0 = 36 min", "C; T0 = 36 min", "B; T0 = 13 min", "A; T0 = 18 min"], a: 0,
+      e: "Tasas: A 2/10 = 0,2; B 1/8 = 0,125; C 3/18 = 0,1667. La menor es B. T0 = 10 + 8 + 18 = 36 min (un tiempo por estación, sin dividir)." },
+    { k: "Tipo parcial", q: "En el mejor caso, rb = 0,125 und/min, T0 = 64 min y W0 = 8. Con WIP = 12, ¿cuánto valen TS y la espera?",
+      o: ["TS = 96 min y espera = 32 min", "TS = 64 min y espera = 0", "TS = 768 min y espera = 704 min", "TS = 1,5 min y espera = 0"], a: 0,
+      e: "Como 12 > 8, TH = rb y TS = W/rb = 12/0,125 = 96 min. Espera = 96 − 64 = 32 min." }
+  ],
+  B: [
+    { k: "Conceptual", q: "Si W0 = 8,57, ¿cuál es el mínimo WIP con el que se alcanza la tasa máxima?",
+      o: ["8", "9", "8,57", "17"], a: 1,
+      e: "Hay que redondear hacia arriba: con 8 todavía no se llega a rb; con 9 sí." },
+    { k: "Corta", q: "Por la ley de Little, si hay 10 unidades en el sistema y TH = 0,2 und/min, ¿cuánto tiempo pasa cada unidad en el sistema?",
+      o: ["50 min", "2 min", "0,02 min", "10 min"], a: 0,
+      e: "TS = WIP / TH = 10 / 0,2 = 50 min." },
+    { k: "Corta", q: "Una estación tiene dos máquinas distintas, de 5 y 8 min por unidad. ¿Cuál es su tasa?",
+      o: ["0,325 und/min", "0,154 und/min", "0,25 und/min", "13 und/min"], a: 0,
+      e: "Tasa = 1/5 + 1/8 = 0,2 + 0,125 = 0,325 und/min." },
+    { k: "Tipo parcial", fig: () => gibsoffSvg(), q: "En la ruta de la figura (minutos por estación), ¿cuánto vale T0?",
+      o: ["180 min", "226 min", "157 min", "65 min"], a: 0,
+      e: "T0 = 28 + máx(25; 30 + 35) + 38 + máx(22; 21) + 27 = 28 + 65 + 38 + 22 + 27 = 180 min." },
+    { k: "Tipo parcial", fig: () => stationsSvg([{ name: "A", n: 2, t: 12 }, { name: "B", n: 3, t: 15 }, { name: "C", n: 4, t: 32 }, { name: "D", n: 2, t: 5 }], { id: "qb5", aria: "Krispo" }), q: "Si se agrega una máquina a la estación C, ¿en qué porcentaje mejora la tasa máxima?",
+      o: ["25 %", "20 %", "33 %", "0 %, porque sigue siendo el cuello"], a: 0,
+      e: "Antes rb = 4/32 = 0,125; con 5 máquinas, 5/32 = 0,15625, que sigue siendo la menor. Mejora = (0,15625 − 0,125)/0,125 = 25 %." }
+  ]
+};
+let db = null;
+function renderQuiz(key) {
+  const form = $("#quiz-" + key.toLowerCase()); form.textContent = "";
+  QUIZ[key].forEach((it, i) => {
+    const fs = el("fieldset", "q");
+    const lg = el("legend"); lg.appendChild(el("span", "qn", String(i + 1)));
+    const lt = el("span"); lt.appendChild(el("span", "kind", it.k)); lt.appendChild(document.createElement("br")); lt.appendChild(document.createTextNode(it.q)); lg.appendChild(lt);
+    fs.appendChild(lg);
+    if (it.fig) { const fg = el("div", "qfig fig"); fg.innerHTML = it.fig(); fs.appendChild(fg); }
+    const ops = el("div", "qopts");
+    it.o.forEach((o, oi) => {
+      const lab = el("label", "qopt"); const r = el("input"); r.type = "radio"; r.name = `${key}-q${i}`; r.id = `${key}-q${i}-o${oi}`; r.value = String(oi);
+      lab.appendChild(r); lab.appendChild(el("span", "", String.fromCharCode(65 + oi) + ") " + o)); ops.appendChild(lab);
+    });
+    fs.appendChild(ops);
+    const ex = el("p", "qexp"); ex.hidden = true; fs.appendChild(ex);
+    form.appendChild(fs);
+  });
+  const row = el("div", "qrow");
+  const btn = el("button", "btn", "Calificar quiz " + key); btn.type = "submit"; btn.id = "grade-" + key;
+  const msg = el("span", "muted"); msg.id = "msg-" + key;
+  row.appendChild(btn); row.appendChild(msg); form.appendChild(row);
+}
+async function grade(key) {
+  const form = $("#quiz-" + key.toLowerCase());
+  const answers = QUIZ[key].map((_, i) => { const c = form.querySelector(`input[name="${key}-q${i}"]:checked`); return c ? Number(c.value) : null; });
+  const missing = answers.filter((a) => a === null).length;
+  if (missing) { $("#msg-" + key).textContent = missing === 1 ? "Te falta 1 pregunta por responder." : `Te faltan ${missing} preguntas por responder.`; return; }
+  $("#msg-" + key).textContent = "";
+  let score = 0;
+  QUIZ[key].forEach((it, i) => {
+    const fs = form.querySelectorAll("fieldset.q")[i];
+    const ok = answers[i] === it.a; if (ok) score++;
+    fs.querySelectorAll(".qopt").forEach((lab, oi) => { lab.classList.remove("right", "wrong"); if (oi === it.a) lab.classList.add("right"); else if (oi === answers[i]) lab.classList.add("wrong"); });
+    const ex = fs.querySelector(".qexp"); ex.hidden = false; ex.className = "qexp " + (ok ? "ok" : "no");
+    ex.textContent = (ok ? "Correcta. " : "Incorrecta. La respuesta es " + String.fromCharCode(65 + it.a) + ". ") + it.e;
+    fs.querySelectorAll("input").forEach((r) => (r.disabled = true));
+  });
+  $("#grade-" + key).disabled = true;
+  const pass = score >= 4;
+  const res = $("#res-" + key.toLowerCase()); res.hidden = false; res.className = "result " + (pass ? "pass" : "fail"); res.textContent = "";
+  res.appendChild(el("p", "score", score + "/5"));
+  res.appendChild(el("p", "", pass ? NEXT : "Todavía no. Lee las explicaciones de las que fallaste, repasa esa parte de la teoría y haz el Quiz B."));
+  const saveNote = el("p", "muted", db ? "Guardando tu intento…" : "No se pudo guardar el intento en esta vista. Cuéntale a Claude tu nota en el chat.");
+  res.appendChild(saveNote);
+  const retry = el("button", "btn ghost", "Volver a intentar el quiz " + key); retry.type = "button";
+  retry.addEventListener("click", () => { res.hidden = true; renderQuiz(key); $("#quiz-" + key.toLowerCase()).scrollIntoView({ block: "start" }); });
+  res.appendChild(retry);
+  if (!pass && key === "A") $("#quizb-wrap").hidden = false;
+  if (db) {
+    try {
+      await db.collection("intentos").add({ modulo: MOD, quiz: key, puntaje: score, total: 5, aprobado: pass, respuestas: answers.map((a) => String.fromCharCode(65 + a)), fecha: new Date().toISOString() });
+      saveNote.textContent = "Intento guardado. Cuando vuelvas al chat, Claude lo marca en tu plan.";
+    } catch (e) { saveNote.textContent = "No se pudo guardar el intento. Cuéntale a Claude tu nota en el chat."; }
+  }
+}
+renderQuiz("A"); renderQuiz("B");
+["A", "B"].forEach((k) => $("#quiz-" + k.toLowerCase()).addEventListener("submit", (e) => { e.preventDefault(); grade(k); }));
+
+function renderAttempts(list) {
+  const box = $("#attempts"); box.textContent = "";
+  if (!list.length) { box.appendChild(el("p", "muted", "Todavía no has presentado el quiz. Tus intentos aparecen aquí y quedan guardados para que Claude actualice tu plan.")); return; }
+  list.forEach((d) => {
+    const r = el("div", "att");
+    r.appendChild(el("b", "", "Quiz " + d.quiz + " · " + d.puntaje + "/" + d.total));
+    r.appendChild(el("span", "pill " + (d.aprobado ? "ok" : "no"), d.aprobado ? "Aprobado" : "No aprobado"));
+    let when = ""; try { when = new Date(d.fecha).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { when = String(d.fecha || ""); }
+    r.appendChild(el("span", "muted", when));
+    box.appendChild(r);
+  });
+  if (list.some((d) => d.quiz === "A" && !d.aprobado) && !list.some((d) => d.aprobado)) $("#quizb-wrap").hidden = false;
+}
+
+(async function () {
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) return;
+  db.collection("intentos").orderBy("fecha", "desc").limit(6).onSnapshot((snap) => {
+    renderAttempts(snap.docs.filter((d) => d.exists).map((d) => d.data()));
+  }, () => {});
+})();
+
+</script>
