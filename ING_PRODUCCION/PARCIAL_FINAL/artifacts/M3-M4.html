@@ -1,0 +1,702 @@
+<title>M3–M4 Scheduling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: tablero de programación. Una columna (≤ 920px) sobre piso gris acero, como el plan: teoría con diagramas de Gantt, taller con chequeo de respuestas y quiz guardado. Exprés: sin lab. */
+:root{
+  --floor:#e9ecef; --panel:#ffffff; --ink:#16191d; --muted:#59616b; --rule:#d3d8de; --line:rgba(22,25,29,.06);
+  --accent:#d24a0f; --accent-ink:#ffffff; --accent-soft:#fde3d4;
+  --safety:#ffd23f; --safety-ink:#2b2300;
+  --red:#c0352b; --red-soft:#f9e1de; --green:#1d7a4f; --green-soft:#d9f0e4; --orange:#b4600b;
+  --s1:#2f6fd6; --s2:#d24a0f; --s3:#1d8a5a; --s4:#8a4fd1; --s5:#b8860b; --s6:#c2367a;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --floor:#111316; --panel:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238; --line:rgba(231,233,236,.04);
+    --accent:#ff8a4f; --accent-ink:#111316; --accent-soft:#3a2216;
+    --safety:#6b5800; --safety-ink:#fff4c4;
+    --red:#ff8b80; --red-soft:#3a1d1b; --green:#5fd29b; --green-soft:#13301f; --orange:#f0a95a;
+    --s1:#6fa3ff; --s2:#ff8a4f; --s3:#4fd194; --s4:#b996ff; --s5:#e6c25a; --s6:#ff7fb6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --floor:#111316; --panel:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238; --line:rgba(231,233,236,.04);
+  --accent:#ff8a4f; --accent-ink:#111316; --accent-soft:#3a2216;
+  --safety:#6b5800; --safety-ink:#fff4c4;
+  --red:#ff8b80; --red-soft:#3a1d1b; --green:#5fd29b; --green-soft:#13301f; --orange:#f0a95a;
+  --s1:#6fa3ff; --s2:#ff8a4f; --s3:#4fd194; --s4:#b996ff; --s5:#e6c25a; --s6:#ff7fb6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--floor); background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 64px); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.6}
+.wrap{max-width:920px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:28px 64px; display:grid; grid-template-columns:minmax(0,1fr); gap:40px}
+.wrap > *, section{min-width:0}
+h1,h2,h3,h4{font-family:var(--f-display); text-wrap:balance; margin:0; line-height:1.08}
+h1{font-size:clamp(2.6rem,9vw,4.4rem); font-weight:800; text-transform:uppercase}
+h2{font-size:1.9rem; font-weight:700; text-transform:uppercase}
+h3{font-size:1.35rem; font-weight:700}
+h4{font-size:1.1rem; font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+.eyebrow{font-family:var(--f-mono); font-size:.76rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+.prose{max-width:68ch}
+b{font-weight:700}
+
+.top{display:grid; gap:12px; border-top:6px solid var(--ink); padding-top:16px}
+.hazard{height:8px; background:repeating-linear-gradient(-45deg,var(--safety) 0 10px,var(--ink) 10px 20px); border-radius:2px; max-width:220px}
+.lede{font-size:1.08rem; max-width:64ch}
+.nav{display:flex; flex-wrap:wrap; gap:8px}
+.nav a{font-family:var(--f-mono); font-size:.8rem; text-decoration:none; color:var(--ink); border:1px solid var(--rule); background:var(--panel); padding:5px 10px; border-radius:var(--r)}
+.nav a:hover{border-color:var(--accent)}
+.meta{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.88rem; color:var(--muted)}
+
+.sec-title{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; align-items:baseline; border-top:3px solid var(--ink); padding-top:12px}
+.sec-num{font-family:var(--f-display); font-weight:800; font-size:2.6rem; line-height:.8; color:var(--accent)}
+.sec-title p{grid-column:2; color:var(--muted); max-width:66ch}
+section{display:grid; gap:22px}
+.block{display:grid; gap:12px}
+
+.tw{overflow-x:auto; border:1px solid var(--rule); border-radius:var(--r); background:var(--panel)}
+table{border-collapse:collapse; width:100%; font-size:.92rem}
+th,td{text-align:left; padding:8px 11px; border-bottom:1px solid var(--rule); vertical-align:top}
+th{font-family:var(--f-mono); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:500; background:var(--floor); white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono, .num{font-family:var(--f-mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+tr.no td{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--red)}
+tr.close td{border-bottom:2px solid var(--ink)}
+
+.eq{display:grid; gap:4px; background:var(--panel); border:1px solid var(--rule); border-left:5px solid var(--accent); border-radius:var(--r); padding:12px 16px}
+.eq > span:first-child{font-family:var(--f-mono); font-size:1.05rem; font-weight:600}
+.eq > span + span{font-size:.92rem; color:var(--muted)}
+
+.wx{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); overflow:hidden}
+.wx-head{padding:12px 16px; border-bottom:1px solid var(--rule); background:var(--floor); display:grid; gap:6px}
+.tag{font-family:var(--f-mono); font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:600}
+.steps{list-style:none; margin:0; padding:0; counter-reset:st}
+.steps > li{display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:10px; padding:12px 16px; border-bottom:1px dashed var(--rule); counter-increment:st}
+.steps > li:last-child{border-bottom:0}
+.steps > li::before{content:counter(st); font-family:var(--f-display); font-weight:800; font-size:1.4rem; color:var(--accent); line-height:1.1}
+.stp{display:grid; gap:4px; min-width:0}
+.stp .why{color:var(--muted); font-size:.92rem}
+.stp .calc{font-family:var(--f-mono); font-size:.92rem; background:var(--floor); border-radius:4px; padding:6px 10px; overflow-x:auto}
+.wx-res{padding:12px 16px; background:var(--accent-soft); font-weight:600}
+
+.fig{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:10px; overflow-x:auto}
+.fig svg{display:block; max-width:100%; height:auto; margin:0 auto}
+.fig figcaption{font-size:.85rem; color:var(--muted); margin-top:6px; text-align:center}
+figure{margin:0}
+svg text{font-family:var(--f-mono)}
+.g-edge{stroke:var(--muted); stroke-width:1.6; fill:none}
+.g-node{fill:var(--panel); stroke:var(--ink); stroke-width:2}
+.g-lbl{fill:var(--ink); font-size:14px; font-weight:600; text-anchor:middle; dominant-baseline:central}
+.g-t{fill:var(--muted); font-size:11px; text-anchor:middle}
+.ah{fill:var(--muted)}
+.bar-bg{fill:var(--floor); stroke:var(--rule)}
+.bar-txt{fill:var(--ink); font-size:12px}
+.bar-c{stroke:var(--red); stroke-width:2; stroke-dasharray:5 4}
+.bar-c-t{fill:var(--red); font-size:11px}
+.stn-1{fill:var(--s1)} .stn-2{fill:var(--s2)} .stn-3{fill:var(--s3)} .stn-4{fill:var(--s4)} .stn-5{fill:var(--s5)} .stn-6{fill:var(--s6)}
+.nst-1{stroke:var(--s1)} .nst-2{stroke:var(--s2)} .nst-3{stroke:var(--s3)} .nst-4{stroke:var(--s4)} .nst-5{stroke:var(--s5)} .nst-6{stroke:var(--s6)}
+.g-node.has{stroke-width:4}
+
+.recipe{background:var(--ink); color:var(--floor); border-radius:var(--r); padding:16px 18px; display:grid; gap:10px}
+.recipe h3{color:var(--floor)}
+.recipe ol{margin:0; padding-left:22px; display:grid; gap:6px}
+.recipe code{font-family:var(--f-mono); background:rgba(127,127,127,.25); padding:0 5px; border-radius:3px}
+.traps{background:var(--red-soft); border-radius:var(--r); padding:14px 16px; display:grid; gap:8px}
+.traps ul{margin:0; padding-left:20px; display:grid; gap:4px}
+
+/* Lab */
+.lab{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:14px; display:grid; gap:14px}
+.ctrls{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:end}
+.ctrl{display:grid; gap:4px; font-size:.85rem}
+.ctrl label{color:var(--muted); font-family:var(--f-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em}
+select,input[type=number],input[type=text]{font:inherit; font-family:var(--f-mono); font-size:.9rem; background:var(--floor); color:var(--ink); border:1px solid var(--rule); border-radius:4px; padding:6px 8px}
+input[type=number]{width:6.5em}
+.btn{display:inline-flex; align-items:center; gap:6px; font-family:var(--f-body); font-weight:600; font-size:.92rem; padding:8px 13px; border-radius:var(--r); background:var(--accent); color:var(--accent-ink); border:0; cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5; cursor:default; filter:none}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--rule)}
+.lab-grid{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px}
+.say{background:var(--floor); border-radius:var(--r); padding:10px 12px; font-size:.95rem; min-height:3.2em}
+.kpis{display:flex; flex-wrap:wrap; gap:8px 22px}
+.kpi{display:grid}
+.kpi b{font-family:var(--f-display); font-size:1.6rem; line-height:1; font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem; color:var(--muted)}
+
+/* Taller */
+.prob{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); display:grid; overflow:hidden}
+.prob-head{padding:14px 16px; display:grid; gap:8px; border-bottom:1px solid var(--rule)}
+.prob-body{padding:14px 16px; display:grid; gap:14px}
+.src{font-family:var(--f-mono); font-size:.72rem; color:var(--muted)}
+.lit{display:grid; gap:8px; border-left:3px solid var(--rule); padding-left:12px}
+.lit.ok{border-left-color:var(--green)} .lit.bad{border-left-color:var(--red)}
+.lit-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.lit-row label{font-size:.85rem; color:var(--muted)}
+.grid-in{display:flex; flex-wrap:wrap; gap:6px 10px}
+.grid-in span{display:inline-flex; gap:4px; align-items:center; font-family:var(--f-mono); font-size:.85rem}
+.grid-in input{width:3.4em}
+.fb{font-size:.88rem}
+.fb.ok{color:var(--green)} .fb.bad{color:var(--red)}
+.reveals{display:grid; gap:8px}
+details.rev{border:1px solid var(--rule); border-radius:var(--r); background:var(--floor)}
+details.rev summary{cursor:pointer; padding:8px 12px; font-weight:600; font-size:.92rem}
+.rev-body{padding:4px 14px 14px; display:grid; gap:10px; font-size:.95rem}
+
+/* Quiz */
+.quiz{display:grid; gap:14px}
+fieldset.q{border:1px solid var(--rule); border-radius:var(--r); background:var(--panel); padding:14px 16px; margin:0; display:grid; gap:10px; min-width:0}
+fieldset.q legend{display:flex; gap:10px; align-items:flex-start; padding:0; font-weight:600; float:left; width:100%}
+.qn{font-family:var(--f-display); font-size:1.5rem; line-height:1; color:var(--accent)}
+.kind{font-family:var(--f-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:500}
+.qfig{clear:both}
+.qopts{display:grid; gap:6px; clear:both}
+.qopt{display:flex; gap:10px; align-items:flex-start; padding:7px 10px; border:1px solid var(--rule); border-radius:var(--r); cursor:pointer}
+.qopt:hover{border-color:var(--accent)}
+.qopt.right{border-color:var(--green); background:var(--green-soft)}
+.qopt.wrong{border-color:var(--red); background:var(--red-soft)}
+.qexp{font-size:.92rem; padding:8px 10px; border-radius:var(--r)}
+.qexp.ok{background:var(--green-soft)} .qexp.no{background:var(--red-soft)}
+.qrow{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.result{border-radius:var(--r); padding:14px 16px; display:grid; gap:8px}
+.result.pass{background:var(--green-soft)} .result.fail{background:var(--red-soft)}
+.score{font-family:var(--f-display); font-size:2.4rem; font-weight:800; line-height:1}
+.attempts{display:grid; gap:6px}
+.att{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:8px 12px}
+.pill{font-size:.75rem; font-weight:600; padding:2px 9px; border-radius:99px}
+.pill.ok{background:var(--green-soft); color:var(--green)} .pill.no{background:var(--red-soft); color:var(--red)}
+footer{font-size:.85rem; color:var(--muted); border-top:1px solid var(--rule); padding-top:14px; display:grid; gap:4px}
+
+.block,.prob-head,.prob-body,.rev-body,.lit,.lab,.stp,section,.quiz,fieldset.q,.result{grid-template-columns:minmax(0,1fr)}
+svg{max-width:100%; height:auto}
+.ch-d{stroke:var(--ink); stroke-width:2.2; fill:none}
+.ch-dot{fill:var(--ink)}
+.ch-p{fill:var(--s1)}
+.ch-i{stroke:var(--s3); stroke-width:2.2; fill:none}
+.ch-idot{fill:var(--s3)}
+.ch-neg{fill:var(--red)}
+.ch-ss{stroke:var(--s5); stroke-width:1.6; stroke-dasharray:4 3}
+.ch-axis{stroke:var(--rule)}
+.ch-t{fill:var(--muted); font-size:11px}
+.leg{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted)}
+.leg i{display:inline-block; width:14px; height:4px; vertical-align:middle; margin-right:6px; border-radius:2px}
+td.bad{color:var(--red); font-weight:700}
+.cost{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px}
+.cost div{background:var(--floor); border-radius:var(--r); padding:8px 10px; display:grid}
+.cost b{font-family:var(--f-mono); font-size:.95rem; font-variant-numeric:tabular-nums}
+.cost span{font-size:.75rem; color:var(--muted)}
+.cost .tot{background:var(--accent-soft)}
+@media (max-width:700px){ .lab-grid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:560px){ .steps > li{grid-template-columns:1.6rem minmax(0,1fr); padding:10px 12px} .sec-title{grid-template-columns:minmax(0,1fr)} .sec-title p{grid-column:1} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hazard" aria-hidden="true"></div>
+    <p class="eyebrow">IIND-2205 · Parcial final · Módulos 3 y 4 · exprés</p>
+    <h1>Scheduling 1 y 2</h1>
+    <p class="lede">En qué orden pasar los trabajos por las máquinas. Primero con una sola máquina (Moore y Lawler) y después con varias en fila (Johnson y CDS). Versión exprés para el domingo: teoría, taller con ejercicios de repaso y quiz, sin lab.</p>
+    <div class="meta"><span>≈ 2 h en total</span><span>Teoría 50 min · Taller 60 min · Quiz 10 min</span></div>
+    <nav class="nav" aria-label="Secciones"><a href="#teoria">1 · Teoría</a><a href="#taller">2 · Taller</a><a href="#quiz">3 · Quiz</a></nav>
+  </header>
+
+  <section id="teoria" aria-labelledby="t-h">
+    <div class="sec-title"><span class="sec-num">1</span><h2 id="t-h">Teoría</h2><p>Siete ideas: tres de una máquina y cuatro de flow shop, cada una con su ejemplo resuelto. Los ejemplos de Moore y Lawler son los mismos de las diapositivas del profe o del mismo estilo.</p></div>
+
+    <div class="block">
+      <h3>Símbolos de este módulo</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Símbolo</th><th>Se lee</th><th>Qué es</th><th>Unidades</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">j</td><td>«jota»</td><td>Un trabajo (un pedido, un paciente, un disco…). J1, J2… son sus nombres.</td><td>—</td></tr>
+          <tr><td class="mono">p<sub>j</sub></td><td>«pe jota»</td><td>Tiempo de proceso del trabajo j en la máquina.</td><td>h o min</td></tr>
+          <tr><td class="mono">d<sub>j</sub></td><td>«de jota»</td><td>Fecha de entrega (<i>due date</i>): el momento en que el trabajo debería estar listo.</td><td>h o min</td></tr>
+          <tr><td class="mono">C<sub>j</sub></td><td>«ce jota»</td><td>Momento en que termina el trabajo j (<i>completion</i>).</td><td>h o min</td></tr>
+          <tr><td class="mono">L<sub>j</sub></td><td>«ele jota»</td><td>Retardo: L<sub>j</sub> = C<sub>j</sub> − d<sub>j</sub>. Si es negativo, terminó antes de tiempo.</td><td>h o min</td></tr>
+          <tr><td class="mono">T<sub>j</sub></td><td>«te jota»</td><td>Tardanza: T<sub>j</sub> = máx(0, L<sub>j</sub>). Nunca es negativa.</td><td>h o min</td></tr>
+          <tr><td class="mono">U<sub>j</sub></td><td>«u jota»</td><td>Vale 1 si el trabajo llega tarde y 0 si llega a tiempo. ΣU<sub>j</sub> = número de trabajos tardíos.</td><td>—</td></tr>
+          <tr><td class="mono">C<sub>max</sub></td><td>«ce máx» (<i>makespan</i>)</td><td>Momento en que termina el último trabajo.</td><td>h o min</td></tr>
+          <tr><td class="mono">L<sub>max</sub></td><td>«ele máx»</td><td>El mayor retardo entre todos los trabajos.</td><td>h o min</td></tr>
+          <tr><td class="mono">M1, M2…</td><td>«máquina uno»</td><td>Las máquinas de un flow shop, en el orden en que las recorren todos los trabajos.</td><td>—</td></tr>
+          <tr><td class="mono">α | β | γ</td><td>notación de Graham</td><td>Así se nombra un problema: máquinas | restricciones | objetivo. Por ejemplo, 1 | prec | L<sub>max</sub> o F2 || C<sub>max</sub>.</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <h3 style="font-size:1.6rem; text-transform:uppercase">Parte A · Una máquina (Scheduling 1)</h3>
+
+    <div class="block">
+      <h3>1. El Gantt de una máquina y los indicadores</h3>
+      <p class="prose">Con una sola máquina los trabajos se hacen uno detrás de otro. Cada C<sub>j</sub> es la suma de los tiempos de los trabajos que van antes, más el suyo. Con eso salen el retardo, la tardanza y si es tardío.</p>
+      <div class="eq"><span>C<sub>j</sub> = C<sub>anterior</sub> + p<sub>j</sub>&nbsp;&nbsp;&nbsp;L<sub>j</sub> = C<sub>j</sub> − d<sub>j</sub>&nbsp;&nbsp;&nbsp;T<sub>j</sub> = máx(0, L<sub>j</sub>)&nbsp;&nbsp;&nbsp;U<sub>j</sub> = 1 si T<sub>j</sub> &gt; 0</span><span>Costo de retrasos = (costo por hora) × ΣT<sub>j</sub>.</span></div>
+      <p class="prose"><b>«¿Importa el orden en el C<sub>max</sub>?» No.</b> Con una máquina, el último trabajo siempre termina en C<sub>max</sub> = Σp<sub>j</sub>, sin importar el orden. El orden sí cambia cuáles llegan tarde y cuánto. Esta pregunta sale en todos los repasos.</p>
+      <p class="prose"><b>Reglas de despacho:</b> SPT (el más corto primero) minimiza el tiempo promedio de terminación; EDD (la fecha de entrega más temprana primero) minimiza L<sub>max</sub> cuando no hay precedencias.</p>
+    </div>
+
+    <div class="block">
+      <h3>2. Hodgson–Moore: el mínimo de trabajos tardíos (1 || ΣU<sub>j</sub>)</h3>
+      <div class="recipe" style="background:var(--panel); color:var(--ink); border:1px solid var(--rule)">
+        <ol>
+          <li>Ordena los trabajos por EDD (fecha de entrega de menor a mayor) y calcula los C<sub>j</sub>.</li>
+          <li>Busca el <b>primer</b> trabajo tardío.</li>
+          <li>Entre él y todos los que van antes, saca el de <b>mayor p<sub>j</sub></b> y mándalo al final.</li>
+          <li>Recalcula y repite. Termina cuando el primer tardío sea uno de los que ya mandaste al final. Los que mandaste al final van en el orden en que los sacaste.</li>
+        </ol>
+      </div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 1 · el de la diapositiva</span><p>Cinco trabajos: p = 7, 8, 4, 6, 6 y d = 9, 17, 18, 19, 21 (J1 a J5). Minimiza el número de trabajos tardíos.</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>Ordeno por EDD.</b><span class="why">Ya vienen ordenados por fecha de entrega.</span><span class="calc">J1 (9), J2 (17), J3 (18), J4 (19), J5 (21) → C = 7, 15, 19, 25, 31</span></div></li>
+          <li><div class="stp"><b>Primer tardío: J3</b> (C = 19 &gt; 18).<span class="why">Entre J1, J2 y J3, el más largo es J2 (8): lo mando al final.</span><span class="calc">J1, J3, J4, J5, J2 → C = 7, 11, 17, 23, 31</span></div></li>
+          <li><div class="stp"><b>Primer tardío: J5</b> (23 &gt; 21).<span class="why">Entre J1, J3, J4 y J5, el más largo es J1 (7): al final, después de J2.</span><span class="calc">J3, J4, J5, J2, J1 → C = 4, 10, 16, 24, 31</span></div></li>
+          <li><div class="stp"><b>Primer tardío: J2</b> (24 &gt; 17), que ya había sido enviado al final.<span class="why">El algoritmo termina.</span><span class="calc">Tardíos: J2 y J1 → ΣU = 2</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: secuencia J3 – J4 – J5 – J2 – J1, con 2 trabajos tardíos (el mínimo posible).</p>
+      </article>
+      <figure class="fig" id="fig-moore"><figcaption>Gantt de la secuencia final. En rojo, los dos trabajos tardíos.</figcaption></figure>
+    </div>
+
+    <div class="block">
+      <h3>3. Lawler: el mínimo retardo máximo con precedencias (1 | prec | L<sub>max</sub>)</h3>
+      <p class="prose">Lawler arma la secuencia <b>de atrás hacia adelante</b>. Al final de la secuencia solo puede ir un trabajo que no tenga sucesores pendientes (nadie lo necesita después). El que vaya de último termina en τ = suma de los p de los que faltan por ubicar.</p>
+      <div class="recipe" style="background:var(--panel); color:var(--ink); border:1px solid var(--rule)">
+        <ol>
+          <li>V = trabajos sin sucesores pendientes. τ = suma de los p de todos los trabajos sin ubicar.</li>
+          <li>Para cada j de V: L<sub>j</sub> = τ − d<sub>j</sub>. Ubica de <b>último</b> (entre los que faltan) el de <b>menor</b> L<sub>j</sub>.</li>
+          <li>τ = τ − p<sub>j</sub>, actualiza V (ahora sus predecesores pueden quedar libres) y repite.</li>
+        </ol>
+      </div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 2</span><p>p = 3, 2, 4, 1 y d = 5, 4, 10, 8 (J1 a J4). J1 debe ir antes que J3.</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>τ = 3 + 2 + 4 + 1 = 10. V = {J2, J3, J4}</b> (J1 no, porque J3 lo necesita después).<span class="why">L = 10 − d: J2 → 6, J3 → 0, J4 → 2. El menor es J3.</span><span class="calc">J3 va de último</span></div></li>
+          <li><div class="stp"><b>τ = 10 − 4 = 6. V = {J1, J2, J4}</b> (J1 quedó libre).<span class="why">L: J1 → 1, J2 → 2, J4 → −2. El menor es J4.</span><span class="calc">… J4, J3</span></div></li>
+          <li><div class="stp"><b>τ = 6 − 1 = 5. V = {J1, J2}.</b><span class="why">L: J1 → 0, J2 → 1. El menor es J1.</span><span class="calc">… J1, J4, J3</span></div></li>
+          <li><div class="stp"><b>τ = 5 − 3 = 2. V = {J2}.</b><span class="why">Es el único que queda.</span><span class="calc">J2, J1, J4, J3 → C = 2, 5, 6, 10 → L = −2, 0, −2, 0</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: secuencia J2 – J1 – J4 – J3 con L<sub>max</sub> = 0. Se respeta que J1 vaya antes de J3.</p>
+      </article>
+    </div>
+
+    <h3 style="font-size:1.6rem; text-transform:uppercase">Parte B · Flow shop (Scheduling 2)</h3>
+
+    <div class="block">
+      <h3>4. Cómo se calcula el C<sub>max</sub> de una secuencia</h3>
+      <p class="prose">En un flow shop todos los trabajos pasan por M1, luego M2, luego M3, en el mismo orden. Un trabajo empieza en una máquina cuando se cumplen <b>dos</b> cosas: ya salió de la máquina anterior y la máquina ya terminó el trabajo anterior. Por eso:</p>
+      <div class="eq"><span>Inicio(j, máquina) = máx( Fin(j, máquina anterior) , Fin(trabajo anterior, misma máquina) )</span><span>Fin = Inicio + p. El C<sub>max</sub> es el fin del último trabajo en la última máquina. En Excel, una tabla de Inicio/Fin por máquina, como en la solución oficial.</span></div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 3</span><p>Dos máquinas. J1 = (3, 4), J2 = (5, 2), J3 = (4, 6), donde el primer número es M1 y el segundo M2. ¿Cuál es el C<sub>max</sub> de la secuencia J1 – J3 – J2?</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>J1:</b> M1 de 0 a 3; M2 de 3 a 7.<span class="why">M2 espera a que J1 salga de M1.</span><span class="calc">Fin = 3 y 7</span></div></li>
+          <li><div class="stp"><b>J3:</b> M1 de 3 a 7; M2 empieza en máx(7, 7) = 7 y termina en 13.<span class="why">Coincide: J3 sale de M1 justo cuando M2 queda libre.</span><span class="calc">Fin = 7 y 13</span></div></li>
+          <li><div class="stp"><b>J2:</b> M1 de 7 a 12; M2 empieza en máx(12, 13) = 13 y termina en 15.<span class="why">Aquí J2 espera 1 unidad a que M2 termine J3.</span><span class="calc">C<sub>max</sub> = 15</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: C<sub>max</sub> = 15. Con el orden J1 – J2 – J3 daría 18: en flow shop el orden sí importa.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>5. Johnson: el óptimo con dos máquinas (F2 || C<sub>max</sub>)</h3>
+      <p class="prose">La idea: al principio conviene un trabajo que salga rápido de M1, para que M2 arranque pronto; al final conviene uno que sea rápido en M2, para que la línea termine pronto. Así lo hace la solución oficial del curso:</p>
+      <div class="recipe" style="background:var(--panel); color:var(--ink); border:1px solid var(--rule)">
+        <ol>
+          <li><b>Conjunto 1:</b> los trabajos con tiempo en M1 &lt; tiempo en M2. Van <b>al principio</b>, ordenados por M1 de menor a mayor.</li>
+          <li><b>Conjunto 2:</b> los demás (M1 ≥ M2). Van <b>al final</b>, ordenados por M2 de mayor a menor.</li>
+          <li>Calcula el C<sub>max</sub> de esa secuencia con la tabla de inicio y fin. Johnson da el <b>óptimo</b>.</li>
+        </ol>
+      </div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 4</span><p>J1 = (3, 6), J2 = (5, 2), J3 = (1, 2), J4 = (6, 6), J5 = (7, 5), con (M1, M2).</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>Conjunto 1 (M1 &lt; M2): J1 y J3.</b><span class="why">Ordenados por M1 de menor a mayor: J3 (1), J1 (3).</span><span class="calc">Principio: J3, J1</span></div></li>
+          <li><div class="stp"><b>Conjunto 2 (M1 ≥ M2): J2, J4 y J5.</b><span class="why">J4 tiene 6 y 6: el empate va al conjunto 2. Ordenados por M2 de mayor a menor: J4 (6), J5 (5), J2 (2).</span><span class="calc">Final: J4, J5, J2</span></div></li>
+          <li><div class="stp"><b>Secuencia y C<sub>max</sub>.</b><span class="why">Tabla de inicio y fin.</span><span class="calc">J3 – J1 – J4 – J5 – J2 → C<sub>max</sub> = 24 (en el orden J1…J5 daría 27)</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: C<sub>max</sub> = 24, el mínimo posible.</p>
+      </article>
+      <figure class="fig" id="fig-johnson"><figcaption>Gantt de la secuencia de Johnson: M2 casi nunca se queda quieta.</figcaption></figure>
+    </div>
+
+    <div class="block">
+      <h3>6. Tres máquinas: ¿Johnson extendido o CDS? (F3 || C<sub>max</sub>)</h3>
+      <p class="prose">Con tres máquinas, lo <b>primero</b> es revisar si la máquina del medio está «dominada»: si su tiempo más largo no pasa del tiempo más corto de alguna de las otras dos.</p>
+      <div class="eq"><span>Si mín(M1) ≥ máx(M2)&nbsp;&nbsp;o&nbsp;&nbsp;mín(M3) ≥ máx(M2) → Johnson extendido: <b>óptimo</b></span><span>Se arman dos máquinas virtuales, A = M1 + M2 y B = M2 + M3, y se aplica Johnson sobre A y B. El C<sub>max</sub> se calcula con los tiempos <b>reales</b> de las tres máquinas. Si no se cumple la condición, se usa CDS, que es una heurística: buena, pero sin garantía de óptimo.</span></div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 5</span><p>J1 = (6, 2, 5), J2 = (4, 3, 7), J3 = (5, 1, 3), J4 = (7, 2, 6), con (M1, M2, M3).</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>Reviso la condición.</b><span class="why">mín(M1) = 4 y máx(M2) = 3: 4 ≥ 3, se cumple.</span><span class="calc">Johnson extendido → la respuesta será óptima</span></div></li>
+          <li><div class="stp"><b>Máquinas virtuales.</b><span class="why">A = M1 + M2 y B = M2 + M3.</span><span class="calc">J1: (8, 7)&nbsp;&nbsp;J2: (7, 10)&nbsp;&nbsp;J3: (6, 4)&nbsp;&nbsp;J4: (9, 8)</span></div></li>
+          <li><div class="stp"><b>Johnson sobre A y B.</b><span class="why">Conjunto 1 (A &lt; B): solo J2. Conjunto 2, por B de mayor a menor: J4 (8), J1 (7), J3 (4).</span><span class="calc">J2 – J4 – J1 – J3</span></div></li>
+          <li><div class="stp"><b>C<sub>max</sub> con los tiempos reales.</b><span class="why">Tabla de inicio y fin en M1, M2 y M3.</span><span class="calc">C<sub>max</sub> = 28</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: J2 – J4 – J1 – J3 con C<sub>max</sub> = 28, óptimo porque se cumplió la condición.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>7. CDS para m máquinas (Fm || C<sub>max</sub>)</h3>
+      <p class="prose">CDS (Campbell, Dudek y Smith) resuelve <b>m − 1 problemas de dos máquinas</b> y se queda con el mejor. En el subproblema k, la máquina virtual A suma las primeras k máquinas y B suma las últimas k.</p>
+      <div class="eq"><span>Subproblema k = 1, …, m − 1:&nbsp;&nbsp;A = M1 + … + Mk&nbsp;&nbsp;y&nbsp;&nbsp;B = M(m−k+1) + … + Mm</span><span>Con 4 máquinas: k = 1 → M1 contra M4; k = 2 → (M1 + M2) contra (M3 + M4); k = 3 → (M1 + M2 + M3) contra (M2 + M3 + M4). A cada uno le aplicas Johnson, calculas el C<sub>max</sub> <b>real</b> de su secuencia con las 4 máquinas y escoges la secuencia con el menor.</span></div>
+      <p class="prose">En la actividad de 2026-10 (taller T4) los tres subproblemas dan C<sub>max</sub> 62, 60 y 65, así que se escoge el del subproblema 2. Con 3 máquinas, CDS tiene 2 subproblemas: M1 contra M3, y (M1 + M2) contra (M2 + M3).</p>
+    </div>
+
+    <div class="recipe">
+      <h3>Receta para el examen</h3>
+      <ol>
+        <li><b>Lee el objetivo y el número de máquinas</b> (notación de Graham). Una máquina y «mínimo de tardíos» → Moore. Una máquina con precedencias y «retardo máximo» → Lawler. Dos máquinas → Johnson. Tres → revisa la condición: Johnson extendido o CDS. Cuatro o más → CDS.</li>
+        <li><b>Una máquina:</b> tabla j, p, C, d, T, U. Costo de retraso = $/h × ΣT. C<sub>max</sub> = Σp y el orden no lo cambia.</li>
+        <li><b>Flow shop:</b> tabla de Inicio/Fin por máquina con <code>Inicio = máx(fin en la máquina anterior, fin del trabajo anterior)</code>.</li>
+        <li><b>¿Es óptimo?</b> Moore, Lawler, Johnson y Johnson extendido (con la condición): sí. CDS: no necesariamente (heurística).</li>
+      </ol>
+    </div>
+    <div class="traps">
+      <h4>Trampas frecuentes</h4>
+      <ul>
+        <li>En Moore, sacar el trabajo tardío en vez del <b>más largo</b> entre los que van hasta él.</li>
+        <li>En Lawler, escoger el de mayor L: es el de <b>menor</b> L, y se ubica de último.</li>
+        <li>Calcular el C<sub>max</sub> del flow shop con los tiempos de las máquinas virtuales: siempre con los reales.</li>
+        <li>Usar Johnson extendido sin revisar la condición, o decir que CDS garantiza el óptimo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="taller" aria-labelledby="w-h">
+    <div class="sec-title"><span class="sec-num">2</span><h2 id="w-h">Taller</h2><p>Las complementarias de 2026-20, el repaso de 2026-10 y la actividad de 2026-10 con su solución oficial. Si vas corto de tiempo, haz T1, T3 y T4. Resuélvelos en Excel.</p></div>
+    <div id="problems" class="block"></div>
+  </section>
+
+  <section id="quiz" aria-labelledby="q-h">
+    <div class="sec-title"><span class="sec-num">3</span><h2 id="q-h">Quiz de paso</h2><p>5 preguntas: 3 cortas y 2 tipo parcial. Pasas con 4/5 o más. Si no, lee las explicaciones de las que fallaste y haz el Quiz B.</p></div>
+    <form id="quiz-a" class="quiz" novalidate></form>
+    <div id="res-a" hidden></div>
+    <div id="quizb-wrap" class="block" hidden>
+      <div class="sec-title" style="border-top-width:1px"><span class="sec-num" style="font-size:1.8rem">B</span><h3>Quiz B</h3><p>Preguntas nuevas sobre lo mismo.</p></div>
+      <form id="quiz-b" class="quiz" novalidate></form>
+      <div id="res-b" hidden></div>
+    </div>
+    <div class="block">
+      <h3>Tus intentos</h3>
+      <div class="attempts" id="attempts"><p class="muted">Todavía no has presentado el quiz. Tus intentos aparecen aquí y quedan guardados para que Claude actualice tu plan.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Siguiente:</b> M6 · Gestión de proyectos (exprés).</p>
+    <p>Fuentes: diapositivas de programación de la producción (una máquina, Hodgson–Moore, Lawler, flow shop, Johnson, F3 y CDS), complementarias de scheduling 1 y 2 de 2026-20 (Forja Andina, Pelao-Botso), repaso de scheduling de 2026-10 y Actividad 14 de 2026-10 con su solución oficial (Ferriperfiles). Todos los resultados los verifiqué con un programa propio.</p>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const nf = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-CO", { maximumFractionDigits: d });
+
+/* ---------- Algoritmos ---------- */
+function oneMachine(seq, p, d) { let t = 0; return seq.map((j) => { t += p[j]; return { j, p: p[j], C: t, d: d[j], L: t - d[j], T: Math.max(0, t - d[j]), U: t > d[j] ? 1 : 0 }; }); }
+function flowTable(seq, P) {
+  const m = P[seq[0]].length, fin = new Array(m).fill(0), rows = [];
+  seq.forEach((j) => { const r = { j, s: [], e: [] }; for (let k = 0; k < m; k++) { const st = Math.max(fin[k], k ? fin[k - 1] : 0); fin[k] = st + P[j][k]; r.s.push(st); r.e.push(fin[k]); } rows.push(r); });
+  return { rows, cmax: fin[m - 1] };
+}
+function johnson(A, B) {
+  const ks = Object.keys(A), num = (j) => Number(String(j).replace(/\D/g, ""));
+  const s1 = ks.filter((j) => A[j] < B[j]).sort((a, b) => A[a] - A[b] || num(a) - num(b));
+  const s2 = ks.filter((j) => A[j] >= B[j]).sort((a, b) => B[b] - B[a] || num(a) - num(b));
+  return { s1, s2, seq: s1.concat(s2) };
+}
+function cds(P, k) { const m = P[Object.keys(P)[0]].length, A = {}, B = {}; Object.keys(P).forEach((j) => { A[j] = P[j].slice(0, k).reduce((a, b) => a + b, 0); B[j] = P[j].slice(m - k).reduce((a, b) => a + b, 0); }); return Object.assign({ A, B }, johnson(A, B)); }
+
+/* ---------- Gantt ---------- */
+function ganttSvg(lanes, tmax, opts = {}) {
+  const W = 620, L = 46, R = 10, rowH = 30, H = lanes.length * rowH + 32, sx = (t) => L + (t / tmax) * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${opts.aria || "Diagrama de Gantt"}">`;
+  const step = tmax > 60 ? 20 : tmax > 30 ? 10 : 5;
+  for (let t = 0; t <= tmax; t += step) s += `<line class="ch-axis" x1="${sx(t)}" x2="${sx(t)}" y1="4" y2="${lanes.length * rowH + 6}"/><text class="ch-t" x="${sx(t)}" y="${H - 8}" text-anchor="middle">${t}</text>`;
+  lanes.forEach((ln, i) => {
+    const y = 6 + i * rowH;
+    s += `<text class="bar-txt" x="4" y="${y + 15}">${ln.name}</text>`;
+    ln.bars.forEach((b, bi) => {
+      const cls = b.late ? "ch-neg" : "stn-" + ((b.c % 6) + 1);
+      s += `<rect class="${cls}" x="${sx(b.s) + 0.5}" y="${y}" width="${Math.max(1, sx(b.e) - sx(b.s) - 1)}" height="22" rx="2"><title>${b.label}: ${b.s}–${b.e}</title></rect>`;
+      if (sx(b.e) - sx(b.s) > 18) s += `<text x="${(sx(b.s) + sx(b.e)) / 2}" y="${y + 15}" text-anchor="middle" style="fill:var(--panel); font-size:11px; font-weight:600">${b.label}</text>`;
+    });
+  });
+  return s + `</svg>`;
+}
+function oneGantt(rows, opts = {}) { const tmax = rows[rows.length - 1].C; return ganttSvg([{ name: "Máq.", bars: rows.map((r, i) => ({ s: r.C - r.p, e: r.C, label: "J" + r.j, c: i, late: opts.showLate && r.U })) }], tmax, opts); }
+function flowGantt(seq, P, opts = {}) { const t = flowTable(seq, P), m = P[seq[0]].length; const lanes = []; for (let k = 0; k < m; k++) lanes.push({ name: "M" + (k + 1), bars: t.rows.map((r, i) => ({ s: r.s[k], e: r.e[k], label: String(r.j).replace("J", "J"), c: i })) }); return ganttSvg(lanes, t.cmax, opts); }
+function oneTable(rows) { return `<div class="tw"><table><thead><tr><th>Trabajo</th><th>p</th><th>C</th><th>d</th><th>L</th><th>T</th><th>U</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="mono">J${r.j}</td><td class="mono">${r.p}</td><td class="mono">${r.C}</td><td class="mono">${r.d}</td><td class="mono">${r.L}</td><td class="mono">${r.T}</td><td class="mono">${r.U}</td></tr>`).join("")}</tbody></table></div>`; }
+function flowTableHtml(seq, P) { const t = flowTable(seq, P), m = P[seq[0]].length; let h = `<div class="tw"><table><thead><tr><th>Trabajo</th>${Array.from({ length: m }, (_, k) => `<th>M${k + 1} inicio</th><th>M${k + 1} fin</th>`).join("")}</tr></thead><tbody>`; t.rows.forEach((r) => { h += `<tr><td class="mono">${r.j}</td>${r.s.map((s, k) => `<td class="mono">${s}</td><td class="mono">${r.e[k]}</td>`).join("")}</tr>`; }); return h + `</tbody></table></div>`; }
+function dataTable(P, heads) { return `<div class="tw"><table><thead><tr><th>Trabajo</th>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${Object.keys(P).map((j) => `<tr><td class="mono">${j}</td>${P[j].map((v) => `<td class="mono">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+
+/* ---------- Figuras de teoría ---------- */
+(function () {
+  const p = { 1: 7, 2: 8, 3: 4, 4: 6, 5: 6 }, d = { 1: 9, 2: 17, 3: 18, 4: 19, 5: 21 };
+  $("#fig-moore").insertAdjacentHTML("afterbegin", oneGantt(oneMachine([3, 4, 5, 2, 1], p, d), { showLate: true, aria: "Gantt de la secuencia J3, J4, J5, J2, J1" }));
+  const P = { J1: [3, 6], J2: [5, 2], J3: [1, 2], J4: [6, 6], J5: [7, 5] };
+  $("#fig-johnson").insertAdjacentHTML("afterbegin", flowGantt(["J3", "J1", "J4", "J5", "J2"], P, { aria: "Gantt de dos máquinas para la secuencia J3, J1, J4, J5, J2" }));
+})();
+
+/* ---------- Taller ---------- */
+const FORJA = { p: { 1: 4, 2: 7, 3: 3, 4: 6, 5: 2, 6: 5, 7: 8, 8: 4 }, d: { 1: 10, 2: 22, 3: 9, 4: 17, 5: 8, 6: 20, 7: 26, 8: 14 } };
+const REP = { p: { 1: 5, 2: 8, 3: 4, 4: 7, 5: 3, 6: 6, 7: 9, 8: 5 }, d: { 1: 11, 2: 23, 3: 10, 4: 18, 5: 9, 6: 21, 7: 27, 8: 15 } };
+const PELAO = { J1: [8, 1, 9], J2: [10, 4, 8], J3: [9, 4, 7], J4: [9, 3, 11], J5: [9, 3, 10], J6: [9, 5, 9], J7: [8, 1, 8], J8: [6, 4, 10], J9: [10, 2, 9], J10: [8, 1, 8] };
+const VINYL = { J1: [15, 8, 16], J2: [17, 11, 15], J3: [16, 11, 14], J4: [16, 10, 18], J5: [16, 10, 17], J6: [16, 12, 16], J7: [15, 8, 15], J8: [13, 11, 17], J9: [17, 9, 16], J10: [15, 8, 15] };
+const FERRI = { J1: [5, 11, 5, 6], J2: [2, 10, 6, 11], J3: [12, 9, 6, 10], J4: [3, 10, 9, 9], J5: [10, 6, 8, 4] };
+function ext3(P) { const A = {}, B = {}; Object.keys(P).forEach((j) => { A[j] = P[j][0] + P[j][1]; B[j] = P[j][1] + P[j][2]; }); return Object.assign({ A, B }, johnson(A, B)); }
+const pel = ext3(PELAO), vin = ext3(VINYL);
+const forjaM = oneMachine([5, 3, 1, 8, 6, 7, 4, 2], FORJA.p, FORJA.d), forjaL = oneMachine([5, 2, 6, 3, 1, 4, 7, 8], FORJA.p, FORJA.d), repM = oneMachine([5, 3, 8, 6, 7, 1, 4, 2], REP.p, REP.d);
+const sumT = (r) => r.reduce((a, x) => a + x.T, 0);
+const PROBS = [
+  { id: "T1", title: "Forja Andina: Moore y Lawler", src: "Complementaria de scheduling 1, 2026-20",
+    fig: () => dataTable(Object.fromEntries(Object.keys(FORJA.p).map((j) => ["J" + j, [FORJA.p[j], FORJA.d[j]]])), ["p (h)", "d (h)"]) + `<div style="margin-top:10px">${precSvg()}</div>`,
+    text: "Ocho pedidos en una sola máquina, todos disponibles en t = 0, con los tiempos de proceso p y las fechas de entrega d de la tabla. <b>Ejercicio 1:</b> usa Hodgson–Moore para minimizar el número de pedidos tardíos; el costo es de $25 por hora de retraso. <b>Ejercicio 2:</b> con las precedencias del grafo (J2 → J6 → J3; J1 → J4 → J7 → J8; J5 suelto), usa Lawler para minimizar el retraso máximo; el costo es de $20 por hora de retraso.",
+    lits: [
+      { q: "1. En la primera iteración de Moore, ¿cuál es el primer trabajo tardío? (escribe el número)", ans: 4, tol: 0, unit: "J" },
+      { q: "1. ¿Cuántos trabajos quedan tardíos?", ans: 2, tol: 0, unit: "trabajos" },
+      { q: "1. Costo total de retrasos ($25/h)", ans: sumT(forjaM) * 25, tol: 0, unit: "$" },
+      { q: "2. Con Lawler, ¿qué trabajo va de último? (número)", ans: 8, tol: 0, unit: "J" },
+      { q: "2. ¿De cuánto es el Lmax?", ans: 25, tol: 0, unit: "h" },
+      { q: "2. Costo total de retraso con la secuencia de Lawler ($20/h)", ans: sumT(forjaL) * 20, tol: 0, unit: "$" },
+      { q: "2. ¿Cuál es el Cmax? (¿importa el orden?)", ans: 39, tol: 0, unit: "h" }
+    ],
+    hints: ["Orden EDD: J5 (8), J3 (9), J1 (10), J8 (14), J4 (17), J6 (20), J2 (22), J7 (26). Acumula los p y busca el primero con C &gt; d.", "Lawler: en el primer paso τ = 39 y los candidatos sin sucesores son J3, J5 y J8. Calcula L = 39 − d para cada uno."],
+    sol: () => `<p><b>1. Moore.</b> EDD: J5, J3, J1, J8, J4, J6, J2, J7 → C = 2, 5, 9, 13, <b>19</b>… J4 llega tarde (19 &gt; 17). Entre J5, J3, J1, J8 y J4, el más largo es J4 (6): va al final. Luego J5, J3, J1, J8, J6, J2, J7 → C = 2, 5, 9, 13, 18, <b>25</b>: J2 tarde (25 &gt; 22). Entre los que van hasta J2, el más largo es J2 (7): al final. Ahora J7 termina en 26 = d, a tiempo, y el primer tardío es J4, que ya se había movido: termina.</p>
+      ${oneTable(forjaM)}${oneGantt(forjaM, { showLate: true, aria: "Gantt de la secuencia de Moore" })}
+      <p>2 tardíos (J4 y J2). ΣT = 15 + 17 = 32 h → costo = 32 × 25 = <b>$${nf(sumT(forjaM) * 25)}</b>.</p>
+      <p><b>2. Lawler.</b> τ = 39; candidatos {J3, J5, J8}: L = 30, 31, 25 → J8 de último. τ = 35; {J3, J5, J7}: L = 26, 27, 9 → J7. τ = 27; {J3, J4, J5}: 18, 10, 19 → J4. τ = 21; {J1, J3, J5}: 11, 12, 13 → J1. τ = 17; {J3, J5}: 8, 9 → J3. τ = 14; {J5, J6}: 6, −6 → J6. τ = 9; {J2, J5}: −13, 1 → J2. Queda J5.</p>
+      ${oneTable(forjaL)}
+      <p>Secuencia J5 – J2 – J6 – J3 – J1 – J4 – J7 – J8. <b>L<sub>max</sub> = 25</b> (J8). Es grande porque J8 tiene que esperar a toda la cadena J1 → J4 → J7. ΣT = 63 h → costo = <b>$${nf(sumT(forjaL) * 20)}</b>. El C<sub>max</sub> es 39 = Σp con cualquier orden: <b>no importa el orden</b>.</p>`,
+    res: "Moore: J5-J3-J1-J8-J6-J7-J4-J2, 2 tardíos, $800. Lawler: J5-J2-J6-J3-J1-J4-J7-J8, Lmax = 25, $1.260. Cmax = 39 con cualquier orden." },
+  { id: "T2", title: "Repaso 2026-10: ocho pedidos", src: "Complementaria de repaso de scheduling, 2026-10 (punto 1)",
+    fig: () => dataTable(Object.fromEntries(Object.keys(REP.p).map((j) => ["J" + j, [REP.p[j], REP.d[j]]])), ["p (h)", "d (h)"]),
+    text: "Ocho pedidos en una única máquina, todos disponibles en t = 0. Usa el algoritmo que minimiza el número de pedidos tardíos. Hay un costo de $100 por cada hora de retraso.",
+    lits: [
+      { q: "¿Cuántos trabajos quedan tardíos?", ans: 3, tol: 0, unit: "trabajos" },
+      { q: "Costo total de retrasos con esa secuencia", ans: sumT(repM) * 100, tol: 0, unit: "$" },
+      { q: "Cmax de la secuencia", ans: 47, tol: 0, unit: "h" }
+    ],
+    hints: ["EDD: J5 (9), J3 (10), J1 (11), J8 (15), J4 (18), J6 (21), J2 (23), J7 (27). El primer tardío aparece muy pronto.", "Los tres que salen, en orden: J1, J4 y J2."],
+    sol: () => `<p>EDD: J5, J3, J1 → C = 3, 7, <b>12</b>: J1 tarde (12 &gt; 11); el más largo entre J5, J3 y J1 es J1 (5) → al final. Luego J5, J3, J8, J4 → C = 3, 7, 12, <b>19</b>: J4 tarde (19 &gt; 18); el más largo es J4 (7) → al final. Luego J5, J3, J8, J6, J2 → C = 3, 7, 12, 18, <b>26</b>: J2 tarde (26 &gt; 23); el más largo es J2 (8) → al final. Ahora J7 termina en 27 = d y el siguiente tardío ya fue movido: termina.</p>
+      ${oneTable(repM)}
+      <p>3 tardíos; ΣT = 21 + 21 + 24 = 66 h → costo = <b>$${nf(sumT(repM) * 100)}</b>. C<sub>max</sub> = Σp = <b>47</b> con cualquier orden.</p>`,
+    res: "J5-J3-J8-J6-J7-J1-J4-J2: 3 tardíos, $6.600, Cmax = 47." },
+  { id: "T3", title: "Pelao-Botso: diez bolsos, tres máquinas", src: "Complementaria de scheduling 2, 2026-20 (en el enunciado el J9 aparece como «JG»)",
+    fig: () => dataTable(PELAO, ["M1", "M2", "M3"]),
+    text: "Diez tipos de bolso pasan por M1 → M2 → M3, con los tiempos de la tabla. 1) Encuentra la secuencia que minimiza el Cmax y calcula su valor. 2) ¿Qué algoritmo debías usar y por qué? ¿La solución es óptima? 3) Haz el diagrama de Gantt.",
+    lits: [
+      { q: "mín(M1) =", ans: 6, tol: 0, unit: "" },
+      { q: "máx(M2) =", ans: 5, tol: 0, unit: "" },
+      { q: "¿Qué trabajo va de primero en la secuencia? (número)", ans: 1, tol: 0, unit: "J" },
+      { q: "Cmax de la secuencia", ans: flowTable(pel.seq, PELAO).cmax, tol: 0, unit: "" }
+    ],
+    hints: ["Como 6 ≥ 5 se cumple la condición: Johnson extendido con A = M1 + M2 y B = M2 + M3. Es óptimo.", "Conjunto 1 (A &lt; B): J1 (9, 10), J8 (10, 14), J4 (12, 14), J5 (12, 13). Los demás al conjunto 2. Ojo: J6 (14, 14), J7 (9, 9) y J10 (9, 9) empatan y van al conjunto 2."],
+    sol: () => `<p><b>Condición:</b> mín(M1) = 6 ≥ máx(M2) = 5 → la máquina del medio está dominada: <b>Johnson extendido</b>, que da el <b>óptimo</b>. Máquinas virtuales:</p>
+      ${dataTable(Object.fromEntries(Object.keys(PELAO).map((j) => [j, [pel.A[j], pel.B[j]]])), ["A = M1 + M2", "B = M2 + M3"])}
+      <p>Conjunto 1 (A &lt; B), por A de menor a mayor: ${pel.s1.join(", ")}. Conjunto 2, por B de mayor a menor: ${pel.s2.join(", ")}. Secuencia: <b>${pel.seq.join(" – ")}</b>. (J7 y J10 empatan en todo: cualquier orden entre ellos da el mismo Cmax.)</p>
+      ${flowTableHtml(pel.seq, PELAO)}${flowGantt(pel.seq, PELAO, { aria: "Gantt de tres máquinas de Pelao-Botso" })}
+      <p><b>Cmax = ${flowTable(pel.seq, PELAO).cmax}</b>. Con los datos del repaso de 2026-10 (Vinyl Eilish), que tiene la misma estructura, la condición también se cumple (13 ≥ 12) y el Cmax óptimo es ${flowTable(vin.seq, VINYL).cmax}.</p>`,
+    res: `Johnson extendido (óptimo): ${pel.seq.join("-")}, Cmax = ${flowTable(pel.seq, PELAO).cmax}.` },
+  { id: "T4", title: "Ferriperfiles: CDS con cuatro máquinas", src: "Actividad 14 de 2026-10, con solución oficial (la verifiqué)",
+    fig: () => dataTable(FERRI, ["M1", "M2", "M3", "M4"]),
+    text: "Cinco pedidos pasan por M1 → M2 → M3 → M4. 1) Con el orden de llegada (J1 a J5), ¿cuál es el Cmax? 2) Aplica CDS: subproblemas M1 contra M4; M1+M2 contra M3+M4; M1+M2+M3 contra M2+M3+M4. 3) Escoge la mejor secuencia.",
+    lits: [
+      { q: "1. Cmax con el orden J1, J2, J3, J4, J5", ans: 67, tol: 0, unit: "" },
+      { q: "2. Cmax del subproblema 1", ans: 62, tol: 0, unit: "" },
+      { q: "2. Cmax del subproblema 2", ans: 60, tol: 0, unit: "" },
+      { q: "2. Cmax del subproblema 3", ans: 65, tol: 0, unit: "" },
+      { q: "3. ¿Qué subproblema da la mejor secuencia? (1, 2 o 3)", ans: 2, tol: 0, unit: "" }
+    ],
+    hints: ["Subproblema 1: A = M1 y B = M4. Conjunto 1: J1 (5 &lt; 6), J2 (2 &lt; 11), J4 (3 &lt; 9). Conjunto 2: J3 y J5.", "Cada secuencia se evalúa con las 4 máquinas reales en la tabla de inicio y fin."],
+    sol: () => `${[1, 2, 3].map((k) => { const r = cds(FERRI, k); return `<p><b>Subproblema ${k}:</b> A = ${k === 1 ? "M1" : k === 2 ? "M1 + M2" : "M1 + M2 + M3"}, B = ${k === 1 ? "M4" : k === 2 ? "M3 + M4" : "M2 + M3 + M4"}. Conjunto 1: ${r.s1.join(", ")}; conjunto 2: ${r.s2.join(", ")}. Secuencia <b>${r.seq.join(" – ")}</b> → Cmax real = <b>${flowTable(r.seq, FERRI).cmax}</b>.</p>`; }).join("")}
+      <p>Con el orden de llegada el Cmax es ${flowTable(["J1", "J2", "J3", "J4", "J5"], FERRI).cmax}. Gana el <b>subproblema 2</b> con 60:</p>
+      ${flowTableHtml(cds(FERRI, 2).seq, FERRI)}${flowGantt(cds(FERRI, 2).seq, FERRI, { aria: "Gantt de cuatro máquinas de Ferriperfiles" })}
+      <p>CDS es una heurística; en este caso, además, 60 coincide con el óptimo (lo comprobé probando las 120 secuencias).</p>`,
+    res: "FIFO 67; subproblemas 62, 60 y 65; la mejor es J2-J4-J3-J5-J1 con Cmax = 60." }
+];
+function precSvg() {
+  const W = 330, H = 140, pos = { 2: [30, 25], 6: [100, 25], 3: [170, 25], 1: [30, 70], 4: [100, 70], 7: [170, 70], 8: [240, 70], 5: [30, 115] };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Precedencias: J2 antes de J6 antes de J3; J1 antes de J4 antes de J7 antes de J8; J5 suelto"><defs><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  [[2, 6], [6, 3], [1, 4], [4, 7], [7, 8]].forEach(([a, b]) => { s += `<line class="g-edge" x1="${pos[a][0] + 17}" y1="${pos[a][1]}" x2="${pos[b][0] - 20}" y2="${pos[b][1]}" marker-end="url(#ahp)"/>`; });
+  Object.entries(pos).forEach(([k, [x, y]]) => { s += `<circle class="g-node" cx="${x}" cy="${y}" r="16"/><text class="g-lbl" x="${x}" y="${y}">J${k}</text>`; });
+  return s + `</svg>`;
+}
+function parseCands(s) {
+  if (s == null) return [];
+  let v = String(s).trim().replace(/[\s$Jj]/g, "");
+  if (!v) return [];
+  const out = new Set();
+  if (v.includes(".") && v.includes(",")) out.add(Number(v.replace(/\./g, "").replace(",", ".")));
+  else if ((v.match(/\./g) || []).length > 1) out.add(Number(v.replace(/\./g, "")));
+  else if ((v.match(/,/g) || []).length > 1) out.add(Number(v.replace(/,/g, "")));
+  else { out.add(Number(v.replace(",", "."))); if (/^\d{1,3}[.,]\d{3}$/.test(v)) out.add(Number(v.replace(/[.,]/, ""))); }
+  return [...out].filter((x) => !isNaN(x));
+}
+(function renderProblems() {
+  const box = $("#problems");
+  PROBS.forEach((P) => {
+    const a = el("article", "prob");
+    const h = el("div", "prob-head");
+    h.appendChild(el("span", "tag", P.id + " · " + P.src));
+    h.appendChild(el("h3", "", P.title));
+    const tx = el("p", "prose"); tx.innerHTML = P.text; h.appendChild(tx);
+    const fg = el("figure", "fig"); fg.innerHTML = P.fig(); h.appendChild(fg);
+    a.appendChild(h);
+    const b = el("div", "prob-body");
+    P.lits.forEach((L, li) => {
+      const d = el("div", "lit");
+      d.appendChild(el("p", "", L.q));
+      const row = el("div", "lit-row");
+      const fb = el("span", "fb");
+      const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.id = `${P.id}-${li}`; inp.style.width = "8em";
+      const lab = el("label", "", L.unit); lab.htmlFor = inp.id;
+      const btn = el("button", "btn ghost", "Revisar"); btn.type = "button";
+      btn.addEventListener("click", () => {
+        const c = parseCands(inp.value);
+        if (!c.length) { fb.className = "fb bad"; fb.textContent = "Escribe un número."; return; }
+        const ok = c.some((v) => Math.abs(v - L.ans) <= L.tol + 1e-6);
+        d.className = "lit " + (ok ? "ok" : "bad"); fb.className = "fb " + (ok ? "ok" : "bad");
+        fb.textContent = ok ? "Correcto." : "No da. Revisa el procedimiento o abre la pista.";
+      });
+      row.appendChild(inp); row.appendChild(lab); row.appendChild(btn); row.appendChild(fb); d.appendChild(row); b.appendChild(d);
+    });
+    const rv = el("div", "reveals");
+    P.hints.forEach((ht, i) => { const dd = el("details", "rev"); dd.appendChild(el("summary", "", "Pista " + (i + 1))); const bb = el("div", "rev-body"); const pp = el("p"); pp.innerHTML = ht; bb.appendChild(pp); dd.appendChild(bb); rv.appendChild(dd); });
+    const ds = el("details", "rev"); ds.appendChild(el("summary", "", "Solución paso a paso"));
+    const sb = el("div", "rev-body"); sb.innerHTML = P.sol() + `<p class="wx-res" style="border-radius:4px">Resultado: ${P.res}</p>`; ds.appendChild(sb); rv.appendChild(ds);
+    b.appendChild(rv); a.appendChild(b); box.appendChild(a);
+  });
+})();
+
+/* ---------- Quiz ---------- */
+const QP = { J1: [4, 5], J2: [6, 3], J3: [2, 7], J4: [5, 5] }, QF = { J1: [3, 4], J2: [5, 2], J3: [4, 6] };
+const MOD = "M3", NEXT = "Aprobado. Sigue con M6 · Gestión de proyectos.";
+const QUIZ = {
+  A: [
+    { k: "Conceptual", q: "Con una sola máquina, ¿importa el orden de la secuencia en el Cmax?",
+      o: ["Sí, el orden EDD da el menor Cmax", "No: el Cmax siempre es la suma de todos los tiempos de proceso", "Sí, el orden SPT da el menor Cmax", "Solo si hay precedencias"], a: 1,
+      e: "En una máquina el último trabajo termina en Σp sin importar el orden. El orden cambia los retrasos, no el Cmax." },
+    { k: "Corta", q: "Un flow shop tiene tres máquinas con mín(M1) = 13, máx(M2) = 12 y mín(M3) = 14. ¿Qué método da el óptimo?",
+      o: ["CDS", "Johnson extendido con A = M1 + M2 y B = M2 + M3", "Moore", "Ninguno: hay que probar todas las secuencias"], a: 1,
+      e: "mín(M1) = 13 ≥ máx(M2) = 12: la máquina del medio está dominada y Johnson extendido es óptimo." },
+    { k: "Corta", q: "En el paso de Lawler, τ = 20 y los candidatos sin sucesores son J2 (d = 18), J5 (d = 12) y J6 (d = 21). ¿Cuál va de último?",
+      o: ["J5, porque tiene la fecha más temprana", "J6, porque tiene el menor L = 20 − 21 = −1", "J2, porque está en el medio", "El de mayor tiempo de proceso"], a: 1,
+      e: "L = τ − d: J2 → 2, J5 → 8, J6 → −1. Se ubica de último el de menor L: J6." },
+    { k: "Tipo parcial", fig: () => dataTable({ J1: [4, 6], J2: [3, 5], J3: [6, 8], J4: [2, 12] }, ["p", "d"]), q: "Cuatro trabajos en una máquina con los p y d de la tabla. Con Hodgson–Moore, ¿cuántos trabajos quedan tardíos?",
+      o: ["0", "1", "2", "3"], a: 2,
+      e: "EDD: J2 (5), J1 (6), J3 (8), J4 (12) → C = 3, 7: J1 tarde; el más largo entre J2 y J1 es J1 → al final. J2, J3 → C = 3, 9: J3 tarde; el más largo es J3 → al final. J2, J4 → 3, 5 a tiempo. Tardíos: J1 y J3 → 2." },
+    { k: "Tipo parcial", fig: () => dataTable(QP, ["M1", "M2"]), q: "Dos máquinas con los tiempos de la tabla. ¿Qué secuencia da Johnson?",
+      o: ["J3 – J1 – J4 – J2", "J2 – J4 – J1 – J3", "J3 – J1 – J2 – J4", "J1 – J2 – J3 – J4"], a: 0,
+      e: "Conjunto 1 (M1 < M2): J3 (2), J1 (4). Conjunto 2 (M1 ≥ M2), por M2 de mayor a menor: J4 (5), J2 (3). Secuencia J3 – J1 – J4 – J2, con Cmax = 22." }
+  ],
+  B: [
+    { k: "Conceptual", q: "¿Cuál de estos algoritmos NO garantiza el óptimo?",
+      o: ["Hodgson–Moore", "Lawler", "Johnson con dos máquinas", "CDS"], a: 3,
+      e: "CDS es una heurística: compara m − 1 subproblemas y escoge el mejor, pero no garantiza el óptimo." },
+    { k: "Corta", q: "En Hodgson–Moore, el primer trabajo tardío es J4. Antes de él van J2 (p = 3), J1 (p = 7) y J5 (p = 4), y J4 tiene p = 5. ¿Qué trabajo se manda al final?",
+      o: ["J4, porque es el tardío", "J1, porque es el más largo entre los que van hasta J4", "J2, porque es el primero", "J5"], a: 1,
+      e: "Se saca el de mayor p entre todos los que van hasta el primer tardío, incluido él: J1 (7)." },
+    { k: "Corta", q: "Con 5 máquinas, ¿cuántos subproblemas de dos máquinas resuelve CDS?",
+      o: ["5", "4", "2", "10"], a: 1,
+      e: "CDS resuelve m − 1 subproblemas: con m = 5 son 4." },
+    { k: "Tipo parcial", fig: () => dataTable(QF, ["M1", "M2"]), q: "Dos máquinas con los tiempos de la tabla. ¿Cuál es el Cmax de la secuencia J1 – J3 – J2?",
+      o: ["15", "18", "13", "24"], a: 0,
+      e: "M1: J1 0–3, J3 3–7, J2 7–12. M2: J1 3–7, J3 7–13, J2 empieza en máx(12, 13) = 13 y termina en 15." },
+    { k: "Tipo parcial", fig: () => dataTable({ J1: [2, 4], J2: [3, 6], J3: [4, 10] }, ["p (h)", "d (h)"]), q: "Tres trabajos en una máquina se hacen en el orden J1 – J2 – J3. Hay un costo de $50 por hora de retraso. ¿Cuánto cuesta el retraso total?",
+      o: ["$0", "$50", "$100", "$150"], a: 0,
+      e: "C = 2, 5, 9 contra d = 4, 6, 10: ninguno llega tarde, ΣT = 0 → $0." }
+  ]
+};
+let db = null;
+function renderQuiz(key) {
+  const form = $("#quiz-" + key.toLowerCase()); form.textContent = "";
+  QUIZ[key].forEach((it, i) => {
+    const fs = el("fieldset", "q");
+    const lg = el("legend"); lg.appendChild(el("span", "qn", String(i + 1)));
+    const lt = el("span"); lt.appendChild(el("span", "kind", it.k)); lt.appendChild(document.createElement("br")); lt.appendChild(document.createTextNode(it.q)); lg.appendChild(lt);
+    fs.appendChild(lg);
+    if (it.fig) { const fg = el("div", "qfig fig"); fg.innerHTML = it.fig(); fs.appendChild(fg); }
+    const ops = el("div", "qopts");
+    it.o.forEach((o, oi) => {
+      const lab = el("label", "qopt"); const r = el("input"); r.type = "radio"; r.name = `${key}-q${i}`; r.id = `${key}-q${i}-o${oi}`; r.value = String(oi);
+      lab.appendChild(r); lab.appendChild(el("span", "", String.fromCharCode(65 + oi) + ") " + o)); ops.appendChild(lab);
+    });
+    fs.appendChild(ops);
+    const ex = el("p", "qexp"); ex.hidden = true; fs.appendChild(ex);
+    form.appendChild(fs);
+  });
+  const row = el("div", "qrow");
+  const btn = el("button", "btn", "Calificar quiz " + key); btn.type = "submit"; btn.id = "grade-" + key;
+  const msg = el("span", "muted"); msg.id = "msg-" + key;
+  row.appendChild(btn); row.appendChild(msg); form.appendChild(row);
+}
+async function grade(key) {
+  const form = $("#quiz-" + key.toLowerCase());
+  const answers = QUIZ[key].map((_, i) => { const c = form.querySelector(`input[name="${key}-q${i}"]:checked`); return c ? Number(c.value) : null; });
+  const missing = answers.filter((a) => a === null).length;
+  if (missing) { $("#msg-" + key).textContent = missing === 1 ? "Te falta 1 pregunta por responder." : `Te faltan ${missing} preguntas por responder.`; return; }
+  $("#msg-" + key).textContent = "";
+  let score = 0;
+  QUIZ[key].forEach((it, i) => {
+    const fs = form.querySelectorAll("fieldset.q")[i];
+    const ok = answers[i] === it.a; if (ok) score++;
+    fs.querySelectorAll(".qopt").forEach((lab, oi) => { lab.classList.remove("right", "wrong"); if (oi === it.a) lab.classList.add("right"); else if (oi === answers[i]) lab.classList.add("wrong"); });
+    const ex = fs.querySelector(".qexp"); ex.hidden = false; ex.className = "qexp " + (ok ? "ok" : "no");
+    ex.textContent = (ok ? "Correcta. " : "Incorrecta. La respuesta es " + String.fromCharCode(65 + it.a) + ". ") + it.e;
+    fs.querySelectorAll("input").forEach((r) => (r.disabled = true));
+  });
+  $("#grade-" + key).disabled = true;
+  const pass = score >= 4;
+  const res = $("#res-" + key.toLowerCase()); res.hidden = false; res.className = "result " + (pass ? "pass" : "fail"); res.textContent = "";
+  res.appendChild(el("p", "score", score + "/5"));
+  res.appendChild(el("p", "", pass ? NEXT : "Todavía no. Lee las explicaciones de las que fallaste, repasa esa parte de la teoría y haz el Quiz B."));
+  const saveNote = el("p", "muted", db ? "Guardando tu intento…" : "No se pudo guardar el intento en esta vista. Cuéntale a Claude tu nota en el chat.");
+  res.appendChild(saveNote);
+  const retry = el("button", "btn ghost", "Volver a intentar el quiz " + key); retry.type = "button";
+  retry.addEventListener("click", () => { res.hidden = true; renderQuiz(key); $("#quiz-" + key.toLowerCase()).scrollIntoView({ block: "start" }); });
+  res.appendChild(retry);
+  if (!pass && key === "A") $("#quizb-wrap").hidden = false;
+  if (db) {
+    try {
+      await db.collection("intentos").add({ modulo: MOD, quiz: key, puntaje: score, total: 5, aprobado: pass, respuestas: answers.map((a) => String.fromCharCode(65 + a)), fecha: new Date().toISOString() });
+      saveNote.textContent = "Intento guardado. Cuando vuelvas al chat, Claude lo marca en tu plan.";
+    } catch (e) { saveNote.textContent = "No se pudo guardar el intento. Cuéntale a Claude tu nota en el chat."; }
+  }
+}
+renderQuiz("A"); renderQuiz("B");
+["A", "B"].forEach((k) => $("#quiz-" + k.toLowerCase()).addEventListener("submit", (e) => { e.preventDefault(); grade(k); }));
+
+function renderAttempts(list) {
+  const box = $("#attempts"); box.textContent = "";
+  if (!list.length) { box.appendChild(el("p", "muted", "Todavía no has presentado el quiz. Tus intentos aparecen aquí y quedan guardados para que Claude actualice tu plan.")); return; }
+  list.forEach((d) => {
+    const r = el("div", "att");
+    r.appendChild(el("b", "", "Quiz " + d.quiz + " · " + d.puntaje + "/" + d.total));
+    r.appendChild(el("span", "pill " + (d.aprobado ? "ok" : "no"), d.aprobado ? "Aprobado" : "No aprobado"));
+    let when = ""; try { when = new Date(d.fecha).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { when = String(d.fecha || ""); }
+    r.appendChild(el("span", "muted", when));
+    box.appendChild(r);
+  });
+  if (list.some((d) => d.quiz === "A" && !d.aprobado) && !list.some((d) => d.aprobado)) $("#quizb-wrap").hidden = false;
+}
+
+(async function () {
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) return;
+  db.collection("intentos").orderBy("fecha", "desc").limit(6).onSnapshot((snap) => {
+    renderAttempts(snap.docs.filter((d) => d.exists).map((d) => d.data()));
+  }, () => {});
+})();
+
+</script>
