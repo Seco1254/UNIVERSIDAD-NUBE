@@ -411,6 +411,13 @@ svg text{fill:var(--ink)}
         <p class="wx-chk"><b>¿Tiene sentido?</b> Dimensiones (F1): [ℓ/g] = T², con raíz da un tiempo ✓. Un péndulo más largo es más lento: ℓ va arriba.</p>
       </article>
       <div class="callout">
+        <h3>¿Por qué s = ℓ·θ y no ℓ·sen θ?</h3>
+        <figure class="wx-fig" style="max-width:340px"><div data-fig="ej1b"></div></figure>
+        <p>Son dos distancias distintas. <b>ℓ·sen θ</b> es un lado del triángulo: el segmento <b>recto</b> horizontal que va de la vertical a la bolita (azul). Sale de la trigonometría: sen θ = cateto opuesto ÷ hipotenusa, y la hipotenusa es el hilo, ℓ.</p>
+        <p><b>s</b> es la <b>curva</b> que recorrió la bolita (naranja). No es un lado del triángulo, así que ni Pitágoras ni el seno la dan: sale del círculo. Una vuelta entera, 2π radianes, mide 2π·ℓ; entonces θ radianes miden ℓ·θ.</p>
+        <p>Además empiezan en puntos distintos: la curva arranca en el punto más bajo y el segmento azul, más arriba, a la altura de la bolita. Con ángulos pequeños miden casi lo mismo, y por eso se puede cambiar sen θ por θ.</p>
+      </div>
+      <div class="callout">
         <h3>De qué depende el periodo del péndulo</h3>
         <ul>
           <li><b>Del largo ℓ y de la gravedad g.</b> Nada más.</li>
@@ -879,7 +886,22 @@ function barraYPendulo() {
   g += pend(225, 18, 100, 0, { len: "ℓ' = ?" }) + T(225, 182, "péndulo simple", "sv-tl", "middle");
   return W(192, g, "Una barra uniforme de largo ele colgada de un extremo y, al lado, un péndulo simple de largo desconocido");
 }
+function arcoVsRecto() {
+  const px = 120, py = 18, Lp = 140, a = 40 * DEG, bx = px + Lp * Math.sin(a), by = py + Lp * Math.cos(a);
+  let g = ceil(70, 170, py) + `<line x1="${px}" y1="${py}" x2="${px}" y2="${py + Lp + 10}" class="sv-dash"/>`;
+  g += `<line x1="${px}" y1="${py}" x2="${f1(bx)}" y2="${f1(by)}" class="sv-rope"/>` + T(px + (bx - px) / 2 + 8, py + (by - py) / 2 - 4, "ℓ", "sv-t");
+  g += `<path d="M ${px} ${py + Lp} A ${Lp} ${Lp} 0 0 0 ${f1(bx)} ${f1(by)}" fill="none" stroke="var(--orange)" stroke-width="5" stroke-linecap="round"/>`;
+  g += `<line x1="${px}" y1="${f1(by)}" x2="${f1(bx)}" y2="${f1(by)}" stroke="var(--accent)" stroke-width="4"/>`;
+  g += `<path d="M ${px} ${f1(by - 9)} L ${px + 9} ${f1(by - 9)} L ${px + 9} ${f1(by)}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  g += `<circle cx="${f1(bx)}" cy="${f1(by)}" r="9" class="sv-mass"/><circle cx="${px}" cy="${py + Lp}" r="9" class="sv-ghost"/><circle cx="${px}" cy="${py}" r="2.5" class="sv-axle"/>`;
+  const R = 28; g += `<path d="M ${px} ${py + R} A ${R} ${R} 0 0 0 ${f1(px + R * Math.sin(a))} ${f1(py + R * Math.cos(a))}" class="sv-arc"/>` + T(px + 6, py + R + 14, "θ", "sv-ang-s");
+  g += T(px - 12, py + Lp + 4, "punto más bajo", "sv-tl", "end");
+  g += `<line x1="196" y1="40" x2="224" y2="40" stroke="var(--accent)" stroke-width="4"/>` + T(230, 44, "recto: ℓ·sen θ", "sv-tl");
+  g += `<line x1="196" y1="62" x2="224" y2="62" stroke="var(--orange)" stroke-width="5"/>` + T(230, 66, "curva: s = ℓ·θ", "sv-tl");
+  return W(186, g, "Comparación: el segmento recto horizontal de la bolita a la vertical mide ele por seno de theta; la curva desde el punto más bajo hasta la bolita mide s igual a ele por theta");
+}
 const FIG = {
+  ej1b: () => arcoVsRecto(),
   ej1: () => penduloSimple({ s: true, aria: "Un péndulo simple corrido un ángulo theta; en naranja, el arco s que recorrió la bolita desde el punto más bajo" }),
   ej2: () => dosPendulos({ Lp: 60, len: "ℓ", title: "largo ℓ" }, { Lp: 140, len: "4ℓ", title: "largo 4ℓ" }, "Dos péndulos simples: uno de largo ele y otro de largo cuatro ele"),
   ej3: () => barraSvg(),
