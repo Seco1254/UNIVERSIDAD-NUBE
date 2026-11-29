@@ -1,0 +1,615 @@
+<title>M6 Gestión de proyectos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: tablero de obra. Una columna (≤ 920px) sobre piso gris acero, como el plan: teoría con el grafo AON y la ruta crítica resaltada, taller con chequeo de respuestas y quiz guardado. Exprés: sin lab. */
+:root{
+  --floor:#e9ecef; --panel:#ffffff; --ink:#16191d; --muted:#59616b; --rule:#d3d8de; --line:rgba(22,25,29,.06);
+  --accent:#d24a0f; --accent-ink:#ffffff; --accent-soft:#fde3d4;
+  --safety:#ffd23f; --safety-ink:#2b2300;
+  --red:#c0352b; --red-soft:#f9e1de; --green:#1d7a4f; --green-soft:#d9f0e4; --orange:#b4600b;
+  --s1:#2f6fd6; --s2:#d24a0f; --s3:#1d8a5a; --s4:#8a4fd1; --s5:#b8860b; --s6:#c2367a;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --floor:#111316; --panel:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238; --line:rgba(231,233,236,.04);
+    --accent:#ff8a4f; --accent-ink:#111316; --accent-soft:#3a2216;
+    --safety:#6b5800; --safety-ink:#fff4c4;
+    --red:#ff8b80; --red-soft:#3a1d1b; --green:#5fd29b; --green-soft:#13301f; --orange:#f0a95a;
+    --s1:#6fa3ff; --s2:#ff8a4f; --s3:#4fd194; --s4:#b996ff; --s5:#e6c25a; --s6:#ff7fb6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --floor:#111316; --panel:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238; --line:rgba(231,233,236,.04);
+  --accent:#ff8a4f; --accent-ink:#111316; --accent-soft:#3a2216;
+  --safety:#6b5800; --safety-ink:#fff4c4;
+  --red:#ff8b80; --red-soft:#3a1d1b; --green:#5fd29b; --green-soft:#13301f; --orange:#f0a95a;
+  --s1:#6fa3ff; --s2:#ff8a4f; --s3:#4fd194; --s4:#b996ff; --s5:#e6c25a; --s6:#ff7fb6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--floor); background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 64px); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.6}
+.wrap{max-width:920px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:28px 64px; display:grid; grid-template-columns:minmax(0,1fr); gap:40px}
+.wrap > *, section{min-width:0}
+h1,h2,h3,h4{font-family:var(--f-display); text-wrap:balance; margin:0; line-height:1.08}
+h1{font-size:clamp(2.6rem,9vw,4.4rem); font-weight:800; text-transform:uppercase}
+h2{font-size:1.9rem; font-weight:700; text-transform:uppercase}
+h3{font-size:1.35rem; font-weight:700}
+h4{font-size:1.1rem; font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+.eyebrow{font-family:var(--f-mono); font-size:.76rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+.prose{max-width:68ch}
+b{font-weight:700}
+
+.top{display:grid; gap:12px; border-top:6px solid var(--ink); padding-top:16px}
+.hazard{height:8px; background:repeating-linear-gradient(-45deg,var(--safety) 0 10px,var(--ink) 10px 20px); border-radius:2px; max-width:220px}
+.lede{font-size:1.08rem; max-width:64ch}
+.nav{display:flex; flex-wrap:wrap; gap:8px}
+.nav a{font-family:var(--f-mono); font-size:.8rem; text-decoration:none; color:var(--ink); border:1px solid var(--rule); background:var(--panel); padding:5px 10px; border-radius:var(--r)}
+.nav a:hover{border-color:var(--accent)}
+.meta{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:.88rem; color:var(--muted)}
+
+.sec-title{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; align-items:baseline; border-top:3px solid var(--ink); padding-top:12px}
+.sec-num{font-family:var(--f-display); font-weight:800; font-size:2.6rem; line-height:.8; color:var(--accent)}
+.sec-title p{grid-column:2; color:var(--muted); max-width:66ch}
+section{display:grid; gap:22px}
+.block{display:grid; gap:12px}
+
+.tw{overflow-x:auto; border:1px solid var(--rule); border-radius:var(--r); background:var(--panel)}
+table{border-collapse:collapse; width:100%; font-size:.92rem}
+th,td{text-align:left; padding:8px 11px; border-bottom:1px solid var(--rule); vertical-align:top}
+th{font-family:var(--f-mono); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:500; background:var(--floor); white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono, .num{font-family:var(--f-mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+tr.no td{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--red)}
+tr.close td{border-bottom:2px solid var(--ink)}
+
+.eq{display:grid; gap:4px; background:var(--panel); border:1px solid var(--rule); border-left:5px solid var(--accent); border-radius:var(--r); padding:12px 16px}
+.eq > span:first-child{font-family:var(--f-mono); font-size:1.05rem; font-weight:600}
+.eq > span + span{font-size:.92rem; color:var(--muted)}
+
+.wx{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); overflow:hidden}
+.wx-head{padding:12px 16px; border-bottom:1px solid var(--rule); background:var(--floor); display:grid; gap:6px}
+.tag{font-family:var(--f-mono); font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:600}
+.steps{list-style:none; margin:0; padding:0; counter-reset:st}
+.steps > li{display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:10px; padding:12px 16px; border-bottom:1px dashed var(--rule); counter-increment:st}
+.steps > li:last-child{border-bottom:0}
+.steps > li::before{content:counter(st); font-family:var(--f-display); font-weight:800; font-size:1.4rem; color:var(--accent); line-height:1.1}
+.stp{display:grid; gap:4px; min-width:0}
+.stp .why{color:var(--muted); font-size:.92rem}
+.stp .calc{font-family:var(--f-mono); font-size:.92rem; background:var(--floor); border-radius:4px; padding:6px 10px; overflow-x:auto}
+.wx-res{padding:12px 16px; background:var(--accent-soft); font-weight:600}
+
+.fig{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:10px; overflow-x:auto}
+.fig svg{display:block; max-width:100%; height:auto; margin:0 auto}
+.fig figcaption{font-size:.85rem; color:var(--muted); margin-top:6px; text-align:center}
+figure{margin:0}
+svg text{font-family:var(--f-mono)}
+.g-edge{stroke:var(--muted); stroke-width:1.6; fill:none}
+.g-node{fill:var(--panel); stroke:var(--ink); stroke-width:2}
+.g-lbl{fill:var(--ink); font-size:14px; font-weight:600; text-anchor:middle; dominant-baseline:central}
+.g-t{fill:var(--muted); font-size:11px; text-anchor:middle}
+.ah{fill:var(--muted)}
+.bar-bg{fill:var(--floor); stroke:var(--rule)}
+.bar-txt{fill:var(--ink); font-size:12px}
+.bar-c{stroke:var(--red); stroke-width:2; stroke-dasharray:5 4}
+.bar-c-t{fill:var(--red); font-size:11px}
+.stn-1{fill:var(--s1)} .stn-2{fill:var(--s2)} .stn-3{fill:var(--s3)} .stn-4{fill:var(--s4)} .stn-5{fill:var(--s5)} .stn-6{fill:var(--s6)}
+.nst-1{stroke:var(--s1)} .nst-2{stroke:var(--s2)} .nst-3{stroke:var(--s3)} .nst-4{stroke:var(--s4)} .nst-5{stroke:var(--s5)} .nst-6{stroke:var(--s6)}
+.g-node.has{stroke-width:4}
+
+.recipe{background:var(--ink); color:var(--floor); border-radius:var(--r); padding:16px 18px; display:grid; gap:10px}
+.recipe h3{color:var(--floor)}
+.recipe ol{margin:0; padding-left:22px; display:grid; gap:6px}
+.recipe code{font-family:var(--f-mono); background:rgba(127,127,127,.25); padding:0 5px; border-radius:3px}
+.traps{background:var(--red-soft); border-radius:var(--r); padding:14px 16px; display:grid; gap:8px}
+.traps ul{margin:0; padding-left:20px; display:grid; gap:4px}
+
+/* Lab */
+.lab{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:14px; display:grid; gap:14px}
+.ctrls{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:end}
+.ctrl{display:grid; gap:4px; font-size:.85rem}
+.ctrl label{color:var(--muted); font-family:var(--f-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em}
+select,input[type=number],input[type=text]{font:inherit; font-family:var(--f-mono); font-size:.9rem; background:var(--floor); color:var(--ink); border:1px solid var(--rule); border-radius:4px; padding:6px 8px}
+input[type=number]{width:6.5em}
+.btn{display:inline-flex; align-items:center; gap:6px; font-family:var(--f-body); font-weight:600; font-size:.92rem; padding:8px 13px; border-radius:var(--r); background:var(--accent); color:var(--accent-ink); border:0; cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5; cursor:default; filter:none}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--rule)}
+.lab-grid{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px}
+.say{background:var(--floor); border-radius:var(--r); padding:10px 12px; font-size:.95rem; min-height:3.2em}
+.kpis{display:flex; flex-wrap:wrap; gap:8px 22px}
+.kpi{display:grid}
+.kpi b{font-family:var(--f-display); font-size:1.6rem; line-height:1; font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem; color:var(--muted)}
+
+/* Taller */
+.prob{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); display:grid; overflow:hidden}
+.prob-head{padding:14px 16px; display:grid; gap:8px; border-bottom:1px solid var(--rule)}
+.prob-body{padding:14px 16px; display:grid; gap:14px}
+.src{font-family:var(--f-mono); font-size:.72rem; color:var(--muted)}
+.lit{display:grid; gap:8px; border-left:3px solid var(--rule); padding-left:12px}
+.lit.ok{border-left-color:var(--green)} .lit.bad{border-left-color:var(--red)}
+.lit-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.lit-row label{font-size:.85rem; color:var(--muted)}
+.grid-in{display:flex; flex-wrap:wrap; gap:6px 10px}
+.grid-in span{display:inline-flex; gap:4px; align-items:center; font-family:var(--f-mono); font-size:.85rem}
+.grid-in input{width:3.4em}
+.fb{font-size:.88rem}
+.fb.ok{color:var(--green)} .fb.bad{color:var(--red)}
+.reveals{display:grid; gap:8px}
+details.rev{border:1px solid var(--rule); border-radius:var(--r); background:var(--floor)}
+details.rev summary{cursor:pointer; padding:8px 12px; font-weight:600; font-size:.92rem}
+.rev-body{padding:4px 14px 14px; display:grid; gap:10px; font-size:.95rem}
+
+/* Quiz */
+.quiz{display:grid; gap:14px}
+fieldset.q{border:1px solid var(--rule); border-radius:var(--r); background:var(--panel); padding:14px 16px; margin:0; display:grid; gap:10px; min-width:0}
+fieldset.q legend{display:flex; gap:10px; align-items:flex-start; padding:0; font-weight:600; float:left; width:100%}
+.qn{font-family:var(--f-display); font-size:1.5rem; line-height:1; color:var(--accent)}
+.kind{font-family:var(--f-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:500}
+.qfig{clear:both}
+.qopts{display:grid; gap:6px; clear:both}
+.qopt{display:flex; gap:10px; align-items:flex-start; padding:7px 10px; border:1px solid var(--rule); border-radius:var(--r); cursor:pointer}
+.qopt:hover{border-color:var(--accent)}
+.qopt.right{border-color:var(--green); background:var(--green-soft)}
+.qopt.wrong{border-color:var(--red); background:var(--red-soft)}
+.qexp{font-size:.92rem; padding:8px 10px; border-radius:var(--r)}
+.qexp.ok{background:var(--green-soft)} .qexp.no{background:var(--red-soft)}
+.qrow{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.result{border-radius:var(--r); padding:14px 16px; display:grid; gap:8px}
+.result.pass{background:var(--green-soft)} .result.fail{background:var(--red-soft)}
+.score{font-family:var(--f-display); font-size:2.4rem; font-weight:800; line-height:1}
+.attempts{display:grid; gap:6px}
+.att{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:8px 12px}
+.pill{font-size:.75rem; font-weight:600; padding:2px 9px; border-radius:99px}
+.pill.ok{background:var(--green-soft); color:var(--green)} .pill.no{background:var(--red-soft); color:var(--red)}
+footer{font-size:.85rem; color:var(--muted); border-top:1px solid var(--rule); padding-top:14px; display:grid; gap:4px}
+
+.block,.prob-head,.prob-body,.rev-body,.lit,.lab,.stp,section,.quiz,fieldset.q,.result{grid-template-columns:minmax(0,1fr)}
+svg{max-width:100%; height:auto}
+.ch-d{stroke:var(--ink); stroke-width:2.2; fill:none}
+.ch-dot{fill:var(--ink)}
+.ch-p{fill:var(--s1)}
+.ch-i{stroke:var(--s3); stroke-width:2.2; fill:none}
+.ch-idot{fill:var(--s3)}
+.ch-neg{fill:var(--red)}
+.ch-ss{stroke:var(--s5); stroke-width:1.6; stroke-dasharray:4 3}
+.ch-axis{stroke:var(--rule)}
+.ch-t{fill:var(--muted); font-size:11px}
+.leg{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.82rem; color:var(--muted)}
+.leg i{display:inline-block; width:14px; height:4px; vertical-align:middle; margin-right:6px; border-radius:2px}
+td.bad{color:var(--red); font-weight:700}
+.cost{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px}
+.cost div{background:var(--floor); border-radius:var(--r); padding:8px 10px; display:grid}
+.cost b{font-family:var(--f-mono); font-size:.95rem; font-variant-numeric:tabular-nums}
+.cost span{font-size:.75rem; color:var(--muted)}
+.cost .tot{background:var(--accent-soft)}
+@media (max-width:700px){ .lab-grid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:560px){ .steps > li{grid-template-columns:1.6rem minmax(0,1fr); padding:10px 12px} .sec-title{grid-template-columns:minmax(0,1fr)} .sec-title p{grid-column:1} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hazard" aria-hidden="true"></div>
+    <p class="eyebrow">IIND-2205 · Parcial final · Módulo 6 · exprés</p>
+    <h1>Gestión de proyectos</h1>
+    <p class="lede">Ruta crítica (CPM): cuánto dura un proyecto, qué actividades no se pueden retrasar y cómo acortarlo al menor costo. Versión exprés: teoría, taller con los dos repasos y quiz, sin lab.</p>
+    <div class="meta"><span>≈ 1 h 15 en total</span><span>Teoría 30 min · Taller 35 min · Quiz 10 min</span></div>
+    <nav class="nav" aria-label="Secciones"><a href="#teoria">1 · Teoría</a><a href="#taller">2 · Taller</a><a href="#quiz">3 · Quiz</a></nav>
+  </header>
+
+  <section id="teoria" aria-labelledby="t-h">
+    <div class="sec-title"><span class="sec-num">1</span><h2 id="t-h">Teoría</h2><p>Cinco ideas con el ejercicio El Patito de la clase. Al final, la receta para el examen.</p></div>
+
+    <div class="block">
+      <h3>Símbolos de este módulo</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Símbolo</th><th>Se lee</th><th>Qué es</th><th>Unidades</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">AON</td><td>«actividades en los nodos»</td><td>Grafo donde cada actividad es una caja y una flecha de X a Y dice «X va antes que Y».</td><td>—</td></tr>
+          <tr><td class="mono">t</td><td>«te»</td><td>Duración de una actividad (normal T<sub>n</sub> o acelerada T<sub>ac</sub>).</td><td>semanas</td></tr>
+          <tr><td class="mono">IT, FT</td><td>«inicio / fin más temprano»</td><td>Lo más pronto que puede empezar y terminar una actividad.</td><td>semana</td></tr>
+          <tr><td class="mono">IL, FL</td><td>«inicio / fin más tardío»</td><td>Lo más tarde que puede empezar y terminar sin retrasar el proyecto.</td><td>semana</td></tr>
+          <tr><td class="mono">H</td><td>«holgura»</td><td>Cuánto se puede retrasar una actividad sin retrasar el proyecto: H = IL − IT.</td><td>semanas</td></tr>
+          <tr><td class="mono">C<sub>n</sub>, C<sub>ac</sub></td><td>«costo normal / acelerado»</td><td>Lo que cuesta la actividad hecha en su tiempo normal o en su tiempo acelerado.</td><td>$</td></tr>
+          <tr><td class="mono">CUA</td><td>«costo unitario de aceleración»</td><td>Lo que cuesta acortar una actividad una semana: CUA = (C<sub>ac</sub> − C<sub>n</sub>) / (T<sub>n</sub> − T<sub>ac</sub>).</td><td>$/semana</td></tr>
+          <tr><td class="mono">c<sub>ind</sub></td><td>«costo indirecto»</td><td>Lo que cuesta cada semana que dura el proyecto (arriendo, nómina fija).</td><td>$/semana</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="block">
+      <h3>1. El grafo y el pase hacia adelante: cuánto dura el proyecto</h3>
+      <p class="prose">Una actividad puede empezar cuando terminaron <b>todas</b> sus predecesoras. Por eso su inicio más temprano es el <b>mayor</b> de los fines más tempranos de sus predecesoras. Se recorre el grafo de izquierda a derecha.</p>
+      <div class="eq"><span>IT = máx(FT de las predecesoras)&nbsp;&nbsp;(0 si no tiene)&nbsp;&nbsp;&nbsp;&nbsp;FT = IT + t</span><span>La duración del proyecto es el mayor FT. Es lo mismo que la suma de la ruta más larga del grafo.</span></div>
+      <figure class="fig" id="fig-patito"><figcaption>El Patito (clase). Arriba de cada caja: IT y FT; abajo: IL y FL. En naranja, la ruta crítica.</figcaption></figure>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 1 · El Patito</span><p>A 5 semanas; B 10 (después de A); C 12 (después de A); D 4 (después de B); E 5 (después de C); F 8 (después de D y E); G 5 (después de F). ¿Cuánto dura el proyecto?</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>A no tiene predecesoras.</b><span class="why">Empieza en 0.</span><span class="calc">A: IT 0, FT 5</span></div></li>
+          <li><div class="stp"><b>B y C solo esperan a A.</b><span class="why">IT = FT de A = 5.</span><span class="calc">B: 5 → 15&nbsp;&nbsp;C: 5 → 17</span></div></li>
+          <li><div class="stp"><b>D espera a B y E espera a C.</b><span class="why">Cada una toma el FT de su predecesora.</span><span class="calc">D: 15 → 19&nbsp;&nbsp;E: 17 → 22</span></div></li>
+          <li><div class="stp"><b>F espera a D <i>y</i> a E.</b><span class="why">Tiene que esperar a la que termine más tarde: máx(19, 22) = 22.</span><span class="calc">F: 22 → 30&nbsp;&nbsp;G: 30 → 35</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: 35 semanas. Comprobación por rutas: A-B-D-F-G = 32 y A-C-E-F-G = 35; la más larga manda.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>2. El pase hacia atrás, la holgura y la ruta crítica</h3>
+      <p class="prose">Ahora de derecha a izquierda: ¿qué tan tarde puede terminar cada actividad sin mover el final del proyecto? Una actividad tiene que terminar antes de que empiece la <b>primera</b> de sus sucesoras, así que su fin más tardío es el <b>menor</b> de los inicios más tardíos de sus sucesoras.</p>
+      <div class="eq"><span>FL = mín(IL de las sucesoras)&nbsp;&nbsp;(la duración del proyecto si no tiene)&nbsp;&nbsp;&nbsp;&nbsp;IL = FL − t&nbsp;&nbsp;&nbsp;&nbsp;H = IL − IT</span><span>Las actividades con holgura 0 forman la <b>ruta crítica</b>: si cualquiera se retrasa, se retrasa todo el proyecto.</span></div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 2 · El Patito, de atrás hacia adelante</span><p>Con la duración de 35 semanas.</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>G termina el proyecto.</b><span class="why">FL = 35.</span><span class="calc">G: IL 30, FL 35&nbsp;&nbsp;F: FL 30, IL 22</span></div></li>
+          <li><div class="stp"><b>D y E tienen como sucesora a F.</b><span class="why">Deben terminar a más tardar cuando empieza F (22).</span><span class="calc">E: FL 22, IL 17&nbsp;&nbsp;D: FL 22, IL 18</span></div></li>
+          <li><div class="stp"><b>B antes de D y C antes de E.</b><span class="why">Cada uno toma el IL de su sucesora.</span><span class="calc">B: FL 18, IL 8&nbsp;&nbsp;C: FL 17, IL 5</span></div></li>
+          <li><div class="stp"><b>A tiene dos sucesoras: B (IL 8) y C (IL 5).</b><span class="why">Toma el menor: tiene que terminar antes de que C deba empezar.</span><span class="calc">A: FL 5, IL 0</span></div></li>
+          <li><div class="stp"><b>Holguras.</b><span class="why">H = IL − IT.</span><span class="calc">B: 8 − 5 = 3&nbsp;&nbsp;D: 18 − 15 = 3&nbsp;&nbsp;las demás: 0</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: ruta crítica A – C – E – F – G. B y D se pueden retrasar hasta 3 semanas sin afectar el final.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>3. El costo total del proyecto</h3>
+      <div class="eq"><span>Costo total = Σ costos de las actividades + c<sub>ind</sub> × duración + multas − bonificaciones</span><span>Los costos de las actividades son los directos; el indirecto se paga por cada semana que dure el proyecto.</span></div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 3 · El Patito en tiempo normal</span><p>Costos normales: A 100, B 300, C 350, D 50, E 50, F 100 y G 70. El arriendo del puerto cuesta $100 por semana.</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>Costo directo.</b><span class="why">Suma de los costos normales.</span><span class="calc">100 + 300 + 350 + 50 + 50 + 100 + 70 = $1.020</span></div></li>
+          <li><div class="stp"><b>Costo indirecto.</b><span class="why">35 semanas de arriendo.</span><span class="calc">35 × 100 = $3.500</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: $4.520.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>4. Acelerar al menor costo</h3>
+      <p class="prose">Acortar el proyecto cuesta (las actividades aceleradas son más caras) pero ahorra indirectos y puede ganar bonos. Para acortar <b>una semana</b> el proyecto hay que acortar <b>todas</b> las rutas críticas en una semana. Se hace semana por semana:</p>
+      <div class="recipe" style="background:var(--panel); color:var(--ink); border:1px solid var(--rule)">
+        <ol>
+          <li>Calcula el CUA de cada actividad. Las que no se pueden acelerar (T<sub>n</sub> = T<sub>ac</sub>) no cuentan.</li>
+          <li>Mira las rutas críticas actuales. Escoge la forma más barata de quitarles una semana <b>a todas a la vez</b>: una actividad que esté en todas, o una de cada ruta.</li>
+          <li>Acelera una semana, recalcula las rutas (pueden volverse críticas otras) y repite.</li>
+          <li>Ninguna actividad baja de su tiempo acelerado.</li>
+        </ol>
+      </div>
+      <article class="wx">
+        <div class="wx-head"><span class="tag">Ejemplo resuelto 4 · Quitarle 3 semanas a El Patito</span><p>Tiempos acelerados: A 4, B 7, C 10, D 4, E 4, F 5, G 5. CUA: A 20, B 70, C 75, E 10, F 40 (D y G no se pueden acelerar). Rutas: A-C-E-F-G = 35 (crítica) y A-B-D-F-G = 32.</p></div>
+        <ol class="steps">
+          <li><div class="stp"><b>Semana 1:</b> en la ruta crítica, lo más barato es E (10).<span class="why">E solo se puede bajar 1 semana (de 5 a 4).</span><span class="calc">Rutas: 34 y 32. Costo: $10</span></div></li>
+          <li><div class="stp"><b>Semana 2:</b> lo más barato que queda en la crítica es A (20).<span class="why">A está en las dos rutas, así que baja las dos.</span><span class="calc">Rutas: 33 y 31. Costo acumulado: $30</span></div></li>
+          <li><div class="stp"><b>Semana 3:</b> ahora F (40), que también está en las dos rutas.<span class="why">C (75) solo bajaría la crítica y cuesta más.</span><span class="calc">Rutas: 32 y 30. Costo acumulado: $70</span></div></li>
+          <li><div class="stp"><b>Costo total con 32 semanas.</b><span class="why">Directo normal + aceleración + indirecto.</span><span class="calc">1.020 + 70 + 32 × 100 = $4.290</span></div></li>
+        </ol>
+        <p class="wx-res">Resultado: 32 semanas por $4.290, más barato que los $4.520 de tiempo normal: cada semana acelerada costó menos que los $100 de arriendo que ahorra.</p>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3>5. «¿Conviene la propuesta?»</h3>
+      <p class="prose">Los repasos siempre terminan así: el cliente paga un bono por cada semana anticipada si se entrega en la fecha pedida. Calcula el costo total con la aceleración (directo normal + costo de acelerar + indirecto con la nueva duración − bono) y compáralo con el costo en tiempo normal. Si es menor, conviene. Los repasos dicen que solo se paga lo acelerado hasta lograr <b>exactamente</b> las semanas pedidas.</p>
+    </div>
+
+    <div class="recipe">
+      <h3>Receta para el examen</h3>
+      <ol>
+        <li>Dibuja el grafo AON. Pase hacia adelante (IT, FT) y hacia atrás (IL, FL). Holgura = IL − IT; las de holgura 0 son la ruta crítica.</li>
+        <li>Truco rápido: lista todas las rutas de inicio a fin y suma sus duraciones. La más larga es la crítica y su suma es la duración.</li>
+        <li>«¿Cuándo es lo más pronto que puede terminar X?» → el FT de X.</li>
+        <li>Costo total = directos + <code>c<sub>ind</sub> × duración</code> (± multas y bonos). Todo acelerado: costos acelerados y la duración con tiempos acelerados.</li>
+        <li>Aceleración: CUA de cada actividad y semana por semana, la opción más barata que acorte todas las rutas críticas.</li>
+      </ol>
+    </div>
+    <div class="traps">
+      <h4>Trampas frecuentes</h4>
+      <ul>
+        <li>En el pase hacia adelante, usar el menor FT de las predecesoras: es el <b>mayor</b>. En el pase hacia atrás es al revés: el <b>menor</b> IL de las sucesoras.</li>
+        <li>Acelerar una actividad que no está en la ruta crítica: no acorta el proyecto.</li>
+        <li>Olvidar que, al acortar, otra ruta se puede volver crítica.</li>
+        <li>Olvidar el costo indirecto o el bono en el costo total.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="taller" aria-labelledby="w-h">
+    <div class="sec-title"><span class="sec-num">2</span><h2 id="w-h">Taller</h2><p>Los dos ejercicios de las complementarias de repaso (2026-20 y 2026-10). Resuélvelos en Excel: una tabla con IT, FT, IL, FL, holgura y CUA, y otra con las rutas.</p></div>
+    <div id="problems" class="block"></div>
+  </section>
+
+  <section id="quiz" aria-labelledby="q-h">
+    <div class="sec-title"><span class="sec-num">3</span><h2 id="q-h">Quiz de paso</h2><p>5 preguntas: 3 cortas y 2 tipo parcial. Pasas con 4/5 o más. Si no, lee las explicaciones de las que fallaste y haz el Quiz B.</p></div>
+    <form id="quiz-a" class="quiz" novalidate></form>
+    <div id="res-a" hidden></div>
+    <div id="quizb-wrap" class="block" hidden>
+      <div class="sec-title" style="border-top-width:1px"><span class="sec-num" style="font-size:1.8rem">B</span><h3>Quiz B</h3><p>Preguntas nuevas sobre lo mismo.</p></div>
+      <form id="quiz-b" class="quiz" novalidate></form>
+      <div id="res-b" hidden></div>
+    </div>
+    <div class="block">
+      <h3>Tus intentos</h3>
+      <div class="attempts" id="attempts"><p class="muted">Todavía no has presentado el quiz. Tus intentos aparecen aquí y quedan guardados para que Claude actualice tu plan.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Siguiente:</b> M5 · Control de piso (exprés).</p>
+    <p>Fuentes: diapositivas y notas técnicas de gestión de proyectos (El Patito), complementaria de repaso de control de piso y proyectos de 2026-20 (Biblioteca Altamira) y de 2026-10 (Divertpro, con su Excel de solución). Las aceleraciones las verifiqué probando todas las combinaciones posibles.</p>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const nf = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-CO", { maximumFractionDigits: d });
+
+function cpm(P) {
+  const keys = Object.keys(P), ES = {}, EF = {}, LS = {}, LF = {};
+  keys.forEach((a) => { ES[a] = Math.max(0, ...P[a].pre.map((q) => EF[q])); EF[a] = ES[a] + P[a].t; });
+  const T = Math.max(...keys.map((a) => EF[a]));
+  keys.slice().reverse().forEach((a) => { const suc = keys.filter((b) => P[b].pre.includes(a)); LF[a] = suc.length ? Math.min(...suc.map((b) => LS[b])) : T; LS[a] = LF[a] - P[a].t; });
+  return { T, ES, EF, LS, LF };
+}
+function aonSvg(P, opts = {}) {
+  const keys = Object.keys(P), lvl = {};
+  const Lv = (k) => lvl[k] != null ? lvl[k] : (lvl[k] = P[k].pre.length ? 1 + Math.max(...P[k].pre.map(Lv)) : 0);
+  keys.forEach(Lv);
+  const cols = {}; keys.forEach((k) => (cols[lvl[k]] = cols[lvl[k]] || []).push(k));
+  const nL = Math.max(...keys.map((k) => lvl[k])) + 1, maxR = Math.max(...Object.values(cols).map((c) => c.length));
+  const bw = 62, bh = 34, dx = 104, dy = opts.times ? 86 : 60, W = (nL - 1) * dx + bw + 20, H = (maxR - 1) * dy + bh + (opts.times ? 50 : 20);
+  const pos = {}; Object.entries(cols).forEach(([l, ks]) => { const off = (H - (ks.length - 1) * dy) / 2; ks.forEach((k, i) => (pos[k] = [10 + bw / 2 + l * dx, off + i * dy])); });
+  const R = opts.times ? cpm(P) : null;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${opts.aria || "Grafo de actividades en los nodos"}"><defs><marker id="ah${opts.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  keys.forEach((k) => P[k].pre.forEach((q) => { const [x1, y1] = pos[q], [x2, y2] = pos[k]; s += `<line class="g-edge" x1="${x1 + bw / 2}" y1="${y1}" x2="${x2 - bw / 2 - 3}" y2="${y2}" marker-end="url(#ah${opts.id})"/>`; }));
+  keys.forEach((k) => {
+    const [x, y] = pos[k], crit = R && R.LS[k] - R.ES[k] === 0;
+    s += `<rect x="${x - bw / 2}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="5" class="g-node" style="${crit ? "stroke:var(--accent); stroke-width:3" : ""}"/>`;
+    s += `<text class="g-lbl" x="${x}" y="${y}">${k} · ${P[k].t}</text>`;
+    if (R) { s += `<text class="g-t" x="${x}" y="${y - bh / 2 - 6}">${R.ES[k]} | ${R.EF[k]}</text><text class="g-t" x="${x}" y="${y + bh / 2 + 13}">${R.LS[k]} | ${R.LF[k]}</text>`; }
+  });
+  return s + `</svg>`;
+}
+const PAT = { A: { pre: [], t: 5 }, B: { pre: ["A"], t: 10 }, C: { pre: ["A"], t: 12 }, D: { pre: ["B"], t: 4 }, E: { pre: ["C"], t: 5 }, F: { pre: ["D", "E"], t: 8 }, G: { pre: ["F"], t: 5 } };
+$("#fig-patito").insertAdjacentHTML("afterbegin", aonSvg(PAT, { id: "p", times: true, aria: "Grafo de El Patito con tiempos tempranos y tardíos; ruta crítica A, C, E, F, G" }));
+
+/* ---------- Taller ---------- */
+const ALT = { A: [[], 5, 3, 20000, 23000], B: [["A"], 9, 7, 30000, 34000], C: [["A"], 6, 4, 15000, 16200], D: [["B"], 7, 6, 18000, 21000], E: [["B", "C"], 8, 6, 12000, 13600], F: [["C"], 10, 8, 9000, 11000], G: [["D", "E", "F"], 4, 4, 8000, 8000] };
+const DIV = { A: [[], 14, 10, 26500, 29000], B: [["A"], 24, 22, 32000, 34500], C: [["A"], 10, 6, 28500, 32000], D: [["B"], 13, 12, 30000, 35000], E: [["B"], 22, 20, 18600, 20800], F: [["B"], 28, 28, 57000, 57000], G: [["C"], 20, 17, 15000, 18000], H: [["D", "E", "F"], 19, 19, 25500, 25500], I: [["G"], 12, 10, 36800, 40000], J: [["G"], 8, 7, 9200, 12600], K: [["I", "J"], 15, 13, 13000, 17000], L: [["H", "K"], 27, 24, 15000, 18000] };
+const asP = (X, key) => Object.fromEntries(Object.entries(X).map(([k, v]) => [k, { pre: v[0], t: key === "ac" ? v[2] : v[1] }]));
+const cua = (v) => v[1] > v[2] ? (v[4] - v[3]) / (v[1] - v[2]) : null;
+function dataTable(X) { return `<div class="tw"><table><thead><tr><th>Act.</th><th>Precede</th><th>T normal</th><th>T acel.</th><th>C normal</th><th>C acel.</th></tr></thead><tbody>${Object.entries(X).map(([k, v]) => `<tr><td class="mono">${k}</td><td class="mono">${v[0].join(", ") || "—"}</td><td class="mono">${v[1]}</td><td class="mono">${v[2]}</td><td class="mono">$${nf(v[3])}</td><td class="mono">$${nf(v[4])}</td></tr>`).join("")}</tbody></table></div>`; }
+function cpmTable(X) { const R = cpm(asP(X)); return `<div class="tw"><table><thead><tr><th>Act.</th><th>t</th><th>IT</th><th>FT</th><th>IL</th><th>FL</th><th>H</th><th>CUA</th></tr></thead><tbody>${Object.entries(X).map(([k, v]) => `<tr><td class="mono">${k}</td><td class="mono">${v[1]}</td><td class="mono">${R.ES[k]}</td><td class="mono">${R.EF[k]}</td><td class="mono">${R.LS[k]}</td><td class="mono">${R.LF[k]}</td><td class="mono">${R.LS[k] - R.ES[k]}</td><td class="mono">${cua(v) == null ? "—" : "$" + nf(cua(v))}</td></tr>`).join("")}</tbody></table></div>`; }
+const sumC = (X, i) => Object.values(X).reduce((a, v) => a + v[i], 0);
+const altN = cpm(asP(ALT)), altA = cpm(asP(ALT, "ac")), divN = cpm(asP(DIV)), divA = cpm(asP(DIV, "ac"));
+const PROBS = [
+  { id: "T1", title: "Biblioteca Altamira", src: "Complementaria de repaso de control de piso y proyectos, 2026-20",
+    fig: () => dataTable(ALT) + `<div style="margin-top:10px">${aonSvg(asP(ALT), { id: "t1", aria: "Grafo AON de Biblioteca Altamira" })}</div>`,
+    text: "Tiempos en semanas y costos en pesos en la tabla. El costo indirecto (arriendo) es de $1.000 por semana. a) Grafo AON. b) Duración y costo total en tiempo normal. c) La biblioteca se puede anunciar cuando termine E: ¿cuál es la semana más temprana? d) Duración y costo total si se aceleran todas las actividades. e) La Alcaldía quiere inaugurar 4 semanas antes y paga $1.500 por semana anticipada si se cumple: ¿qué actividades acelerar y cuánto, al mínimo costo? f) Costo total con la propuesta: ¿conviene?",
+    lits: [
+      { q: "b) Duración en tiempo normal", ans: altN.T, tol: 0, unit: "semanas" },
+      { q: "b) Costo total en tiempo normal", ans: sumC(ALT, 3) + 1000 * altN.T, tol: 0, unit: "$" },
+      { q: "c) Semana más temprana en que termina E", ans: altN.EF.E, tol: 0, unit: "semana" },
+      { q: "d) Duración con todo acelerado", ans: altA.T, tol: 0, unit: "semanas" },
+      { q: "d) Costo total con todo acelerado", ans: sumC(ALT, 4) + 1000 * altA.T, tol: 0, unit: "$" },
+      { q: "e) Costo mínimo de acelerar 4 semanas (solo lo extra)", ans: 6400, tol: 0, unit: "$" },
+      { q: "f) Costo total con la propuesta", ans: sumC(ALT, 3) + 6400 + 1000 * (altN.T - 4) - 4 * 1500, tol: 0, unit: "$" }
+    ],
+    hints: ["Rutas: A-B-D-G = 25, A-B-E-G = 26, A-C-E-G = 23, A-C-F-G = 25. CUA: A 1.500, B 2.000, C 600, D 3.000, E 800, F 1.000; G no se acelera.", "Semana 1: E (800) solo baja ABEG a 25, empatada con ABDG y ACFG. Desde ahí hay que bajar las tres a la vez: A sirve para todas (1.500). Cuando A se acaba (2 semanas), lo más barato que baja las tres rutas es B + C (2.000 + 600)."],
+    sol: () => `${cpmTable(ALT)}
+      <p><b>b)</b> Ruta crítica A – B – E – G: <b>${altN.T} semanas</b>. Costo = ${nf(sumC(ALT, 3))} + ${altN.T} × 1.000 = <b>$${nf(sumC(ALT, 3) + 1000 * altN.T)}</b>.</p>
+      <p><b>c)</b> FT de E = <b>semana ${altN.EF.E}</b> (E espera a B, que termina en 14).</p>
+      <p><b>d)</b> Con tiempos acelerados las rutas dan 20, 20, 17 y 19: <b>${altA.T} semanas</b>. Costo = ${nf(sumC(ALT, 4))} + ${altA.T} × 1.000 = <b>$${nf(sumC(ALT, 4) + 1000 * altA.T)}</b>.</p>
+      <p><b>e)</b> Rutas: ABDG 25, ABEG 26, ACEG 23, ACFG 25.</p>
+      <div class="tw"><table><thead><tr><th>Semana</th><th>Qué se acelera</th><th>Costo</th><th>ABDG</th><th>ABEG</th><th>ACEG</th><th>ACFG</th></tr></thead><tbody>
+        <tr><td class="mono">1</td><td>E (la más barata de la crítica ABEG)</td><td class="mono">800</td><td class="mono">25</td><td class="mono">25</td><td class="mono">22</td><td class="mono">25</td></tr>
+        <tr><td class="mono">2</td><td>A (baja las tres críticas a la vez)</td><td class="mono">1.500</td><td class="mono">24</td><td class="mono">24</td><td class="mono">21</td><td class="mono">24</td></tr>
+        <tr><td class="mono">3</td><td>A otra vez (ya llega a 3)</td><td class="mono">1.500</td><td class="mono">23</td><td class="mono">23</td><td class="mono">20</td><td class="mono">23</td></tr>
+        <tr><td class="mono">4</td><td>B + C (2.000 + 600)</td><td class="mono">2.600</td><td class="mono">22</td><td class="mono">22</td><td class="mono">19</td><td class="mono">22</td></tr>
+      </tbody></table></div>
+      <p>Acelerar: A 2 semanas, B 1, C 1 y E 1. Costo extra = <b>$6.400</b> (lo comprobé probando todas las combinaciones: es el mínimo).</p>
+      <p><b>f)</b> Costo = 112.000 + 6.400 + 22 × 1.000 − 4 × 1.500 = <b>$${nf(sumC(ALT, 3) + 6400 + 22000 - 6000)}</b>, menor que $138.000: <b>sí conviene</b> (ahorra $3.600).</p>`,
+    res: "26 semanas y $138.000; E termina en la semana 22; todo acelerado: 20 semanas y $146.800; acelerar A 2, B 1, C 1 y E 1 ($6.400); total $134.400: conviene." },
+  { id: "T2", title: "Divertpro", src: "Complementaria de repaso de control de piso y proyectos, 2026-10 (su Excel de solución tiene un error en L)",
+    fig: () => dataTable(DIV) + `<div style="margin-top:10px">${aonSvg(asP(DIV), { id: "t2", aria: "Grafo AON de Divertpro" })}</div>`,
+    text: "Tiempos en semanas y costos en la tabla. Costo indirecto: $3.000 por semana. b) Duración y costo en tiempo normal. c) El proyecto se puede mostrar cuando termine H: ¿semana más temprana? d) Todo acelerado. e) Quieren terminar 6 semanas antes y pagan $1.800 por semana anticipada. f) Costo total con la propuesta: ¿conviene?",
+    lits: [
+      { q: "b) Duración en tiempo normal", ans: divN.T, tol: 0, unit: "semanas" },
+      { q: "b) Costo total en tiempo normal", ans: sumC(DIV, 3) + 3000 * divN.T, tol: 0, unit: "$" },
+      { q: "c) Semana más temprana en que termina H", ans: divN.EF.H, tol: 0, unit: "semana" },
+      { q: "d) Duración con todo acelerado", ans: divA.T, tol: 0, unit: "semanas" },
+      { q: "e) Costo mínimo de acelerar 6 semanas (solo lo extra)", ans: 4500, tol: 0, unit: "$" },
+      { q: "f) Costo total con la propuesta", ans: sumC(DIV, 3) + 4500 + 3000 * (divN.T - 6) - 6 * 1800, tol: 0, unit: "$" }
+    ],
+    hints: ["Ruta crítica A – B – F – H – L. F y H no se pueden acelerar.", "En la ruta crítica, los CUA son A 625, B 1.250 y L 1.000. A está en todas las rutas."],
+    sol: () => `${cpmTable(DIV)}
+      <p><b>b)</b> Crítica A – B – F – H – L: <b>${divN.T} semanas</b>; costo = ${nf(sumC(DIV, 3))} + ${divN.T} × 3.000 = <b>$${nf(sumC(DIV, 3) + 3000 * divN.T)}</b>. <b>c)</b> FT de H = <b>semana ${divN.EF.H}</b>. <b>d)</b> Todo acelerado: <b>${divA.T} semanas</b> y $${nf(sumC(DIV, 4) + 3000 * divA.T)}.</p>
+      <p><b>e)</b> A (625) baja 4 semanas todas las rutas → 108. Faltan 2: L (1.000) también está en todas y es más barata que B (1.250) → 106. Costo extra = 4 × 625 + 2 × 1.000 = <b>$4.500</b>.</p>
+      <p><b>f)</b> 307.100 + 4.500 + 106 × 3.000 − 6 × 1.800 = <b>$${nf(sumC(DIV, 3) + 4500 + 318000 - 10800)}</b> &lt; $643.100: <b>conviene</b>.</p>
+      <p class="muted"><b>Ojo:</b> el Excel de la solución oficial pone 25 como tiempo acelerado de L (el enunciado dice 24). Por eso allí todo acelerado da 104 semanas y $651.400, y el total final $619.800. Con los datos del enunciado son 103 semanas, $648.400 y $618.800.</p>`,
+    res: "112 semanas y $643.100; H termina en la semana 85; todo acelerado: 103 semanas; acelerar A 4 y L 2 ($4.500); total $618.800: conviene." }
+];
+function parseCands(s) {
+  if (s == null) return [];
+  let v = String(s).trim().replace(/[\s$]/g, "");
+  if (!v) return [];
+  const out = new Set();
+  if (v.includes(".") && v.includes(",")) out.add(Number(v.replace(/\./g, "").replace(",", ".")));
+  else if ((v.match(/\./g) || []).length > 1) out.add(Number(v.replace(/\./g, "")));
+  else if ((v.match(/,/g) || []).length > 1) out.add(Number(v.replace(/,/g, "")));
+  else { out.add(Number(v.replace(",", "."))); if (/^\d{1,3}[.,]\d{3}$/.test(v)) out.add(Number(v.replace(/[.,]/, ""))); }
+  return [...out].filter((x) => !isNaN(x));
+}
+(function renderProblems() {
+  const box = $("#problems");
+  PROBS.forEach((P) => {
+    const a = el("article", "prob");
+    const h = el("div", "prob-head");
+    h.appendChild(el("span", "tag", P.id + " · " + P.src));
+    h.appendChild(el("h3", "", P.title));
+    const tx = el("p", "prose"); tx.innerHTML = P.text; h.appendChild(tx);
+    const fg = el("figure", "fig"); fg.innerHTML = P.fig(); h.appendChild(fg);
+    a.appendChild(h);
+    const b = el("div", "prob-body");
+    P.lits.forEach((L, li) => {
+      const d = el("div", "lit");
+      d.appendChild(el("p", "", L.q));
+      const row = el("div", "lit-row");
+      const fb = el("span", "fb");
+      const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.id = `${P.id}-${li}`; inp.style.width = "9em";
+      const lab = el("label", "", L.unit); lab.htmlFor = inp.id;
+      const btn = el("button", "btn ghost", "Revisar"); btn.type = "button";
+      btn.addEventListener("click", () => {
+        const c = parseCands(inp.value);
+        if (!c.length) { fb.className = "fb bad"; fb.textContent = "Escribe un número."; return; }
+        const ok = c.some((v) => Math.abs(v - L.ans) <= L.tol + 1e-6);
+        d.className = "lit " + (ok ? "ok" : "bad"); fb.className = "fb " + (ok ? "ok" : "bad");
+        fb.textContent = ok ? "Correcto." : "No da. Revisa el procedimiento o abre la pista.";
+      });
+      row.appendChild(inp); row.appendChild(lab); row.appendChild(btn); row.appendChild(fb); d.appendChild(row); b.appendChild(d);
+    });
+    const rv = el("div", "reveals");
+    P.hints.forEach((ht, i) => { const dd = el("details", "rev"); dd.appendChild(el("summary", "", "Pista " + (i + 1))); const bb = el("div", "rev-body"); const pp = el("p"); pp.innerHTML = ht; bb.appendChild(pp); dd.appendChild(bb); rv.appendChild(dd); });
+    const ds = el("details", "rev"); ds.appendChild(el("summary", "", "Solución paso a paso"));
+    const sb = el("div", "rev-body"); sb.innerHTML = P.sol() + `<p class="wx-res" style="border-radius:4px">Resultado: ${P.res}</p>`; ds.appendChild(sb); rv.appendChild(ds);
+    b.appendChild(rv); a.appendChild(b); box.appendChild(a);
+  });
+})();
+
+/* ---------- Quiz ---------- */
+const Q4 = { A: { pre: [], t: 3 }, B: { pre: ["A"], t: 4 }, C: { pre: ["A"], t: 6 }, D: { pre: ["B", "C"], t: 2 } };
+const Q5 = { A: { pre: [], t: 2 }, B: { pre: ["A"], t: 5 }, C: { pre: ["A"], t: 3 }, D: { pre: ["B"], t: 4 }, E: { pre: ["C"], t: 2 }, F: { pre: ["D", "E"], t: 3 } };
+const QB4 = { A: { pre: [], t: 4 }, B: { pre: [], t: 3 }, C: { pre: ["A"], t: 5 }, D: { pre: ["A", "B"], t: 2 }, E: { pre: ["C", "D"], t: 3 } };
+const MOD = "M6", NEXT = "Aprobado. Sigue con M5 · Control de piso.";
+const QUIZ = {
+  A: [
+    { k: "Conceptual", q: "¿Qué pasa si aceleras una actividad que NO está en la ruta crítica?",
+      o: ["El proyecto se acorta lo mismo", "El proyecto no se acorta y pagas el costo de acelerar", "Se vuelve crítica y el proyecto dura más", "Baja el costo indirecto"], a: 1,
+      e: "La duración la manda la ruta más larga. Acortar una actividad con holgura no cambia esa ruta: solo cuesta." },
+    { k: "Corta", q: "Una actividad dura 9 semanas y cuesta $30.000; acelerada dura 7 y cuesta $34.000. ¿Cuál es su CUA?",
+      o: ["$2.000 por semana", "$4.000 por semana", "$571 por semana", "$34.000"], a: 0,
+      e: "CUA = (34.000 − 30.000) / (9 − 7) = 4.000 / 2 = $2.000 por semana." },
+    { k: "Corta", q: "Una actividad tiene IT = 11, FT = 21, IL = 12 y FL = 22. ¿Cuál es su holgura y es crítica?",
+      o: ["1 semana; no es crítica", "0; es crítica", "10 semanas; no es crítica", "11 semanas; es crítica"], a: 0,
+      e: "H = IL − IT = 12 − 11 = 1. Como no es 0, no está en la ruta crítica." },
+    { k: "Tipo parcial", fig: () => aonSvg(Q4, { id: "qa4", aria: "Grafo: A 3; B 4 y C 6 después de A; D 2 después de B y C" }), q: "Con el grafo (duraciones en días), ¿cuánto dura el proyecto y cuál es la ruta crítica?",
+      o: ["11 días; A – C – D", "9 días; A – B – D", "15 días; A – B – C – D", "11 días; A – B – D"], a: 0,
+      e: "Rutas: A-B-D = 3 + 4 + 2 = 9 y A-C-D = 3 + 6 + 2 = 11. Manda la más larga: 11 días por A – C – D." },
+    { k: "Tipo parcial", fig: () => aonSvg(Q5, { id: "qa5", aria: "Grafo de seis actividades" }), q: "Con el grafo (semanas), los CUA son A $250, B $300, C $100, D $200, E $50 y F $400. Para acortar el proyecto una semana al mínimo costo, ¿qué actividad aceleras?",
+      o: ["E, porque es la más barata", "C, porque es barata y está al principio", "D, la más barata de la ruta crítica", "F, porque está al final"], a: 2,
+      e: "Rutas: A-B-D-F = 14 (crítica) y A-C-E-F = 10. Solo sirve acelerar algo de la ruta crítica: A 250, B 300, D 200, F 400. La más barata es D." }
+  ],
+  B: [
+    { k: "Conceptual", q: "Al acelerar, dos rutas quedan con la misma duración máxima. Para acortar el proyecto una semana más, ¿qué hay que hacer?",
+      o: ["Acelerar cualquiera de las dos", "Acortar las dos rutas una semana, con una actividad común o una de cada una", "Nada: ya no se puede acelerar", "Acelerar la ruta que no es crítica"], a: 1,
+      e: "Si solo acortas una, la otra sigue con la duración anterior y el proyecto no se acorta." },
+    { k: "Corta", q: "Las actividades suman $112.000 en costos normales, el proyecto dura 26 semanas y el indirecto es $1.000 por semana. ¿Costo total?",
+      o: ["$138.000", "$112.000", "$113.000", "$26.000"], a: 0,
+      e: "112.000 + 26 × 1.000 = $138.000." },
+    { k: "Corta", q: "En el pase hacia adelante, una actividad tiene dos predecesoras que terminan en la semana 19 y en la 22. ¿Cuándo puede empezar lo más temprano?",
+      o: ["Semana 19", "Semana 22", "Semana 41", "Semana 20,5"], a: 1,
+      e: "Tiene que esperar a que terminen las dos: IT = máx(19, 22) = 22." },
+    { k: "Tipo parcial", fig: () => aonSvg(QB4, { id: "qb4", aria: "Grafo de cinco actividades" }), q: "Con el grafo (semanas), ¿cuánto dura el proyecto?",
+      o: ["12 semanas", "9 semanas", "8 semanas", "17 semanas"], a: 0,
+      e: "Rutas: A-C-E = 4 + 5 + 3 = 12; A-D-E = 9; B-D-E = 8. Dura 12 semanas." },
+    { k: "Tipo parcial", q: "Acelerar un proyecto 2 semanas cuesta $3.000 extra. El indirecto es $1.000 por semana y el cliente paga un bono de $1.500 por semana anticipada. ¿Cuánto cambia el costo total?",
+      o: ["Baja $2.000: conviene", "Sube $3.000: no conviene", "Baja $5.000: conviene", "Queda igual"], a: 0,
+      e: "Ahorro: 2 × 1.000 de indirecto + 2 × 1.500 de bono = 5.000. Costo extra: 3.000. Neto: baja $2.000." }
+  ]
+};
+let db = null;
+function renderQuiz(key) {
+  const form = $("#quiz-" + key.toLowerCase()); form.textContent = "";
+  QUIZ[key].forEach((it, i) => {
+    const fs = el("fieldset", "q");
+    const lg = el("legend"); lg.appendChild(el("span", "qn", String(i + 1)));
+    const lt = el("span"); lt.appendChild(el("span", "kind", it.k)); lt.appendChild(document.createElement("br")); lt.appendChild(document.createTextNode(it.q)); lg.appendChild(lt);
+    fs.appendChild(lg);
+    if (it.fig) { const fg = el("div", "qfig fig"); fg.innerHTML = it.fig(); fs.appendChild(fg); }
+    const ops = el("div", "qopts");
+    it.o.forEach((o, oi) => {
+      const lab = el("label", "qopt"); const r = el("input"); r.type = "radio"; r.name = `${key}-q${i}`; r.id = `${key}-q${i}-o${oi}`; r.value = String(oi);
+      lab.appendChild(r); lab.appendChild(el("span", "", String.fromCharCode(65 + oi) + ") " + o)); ops.appendChild(lab);
+    });
+    fs.appendChild(ops);
+    const ex = el("p", "qexp"); ex.hidden = true; fs.appendChild(ex);
+    form.appendChild(fs);
+  });
+  const row = el("div", "qrow");
+  const btn = el("button", "btn", "Calificar quiz " + key); btn.type = "submit"; btn.id = "grade-" + key;
+  const msg = el("span", "muted"); msg.id = "msg-" + key;
+  row.appendChild(btn); row.appendChild(msg); form.appendChild(row);
+}
+async function grade(key) {
+  const form = $("#quiz-" + key.toLowerCase());
+  const answers = QUIZ[key].map((_, i) => { const c = form.querySelector(`input[name="${key}-q${i}"]:checked`); return c ? Number(c.value) : null; });
+  const missing = answers.filter((a) => a === null).length;
+  if (missing) { $("#msg-" + key).textContent = missing === 1 ? "Te falta 1 pregunta por responder." : `Te faltan ${missing} preguntas por responder.`; return; }
+  $("#msg-" + key).textContent = "";
+  let score = 0;
+  QUIZ[key].forEach((it, i) => {
+    const fs = form.querySelectorAll("fieldset.q")[i];
+    const ok = answers[i] === it.a; if (ok) score++;
+    fs.querySelectorAll(".qopt").forEach((lab, oi) => { lab.classList.remove("right", "wrong"); if (oi === it.a) lab.classList.add("right"); else if (oi === answers[i]) lab.classList.add("wrong"); });
+    const ex = fs.querySelector(".qexp"); ex.hidden = false; ex.className = "qexp " + (ok ? "ok" : "no");
+    ex.textContent = (ok ? "Correcta. " : "Incorrecta. La respuesta es " + String.fromCharCode(65 + it.a) + ". ") + it.e;
+    fs.querySelectorAll("input").forEach((r) => (r.disabled = true));
+  });
+  $("#grade-" + key).disabled = true;
+  const pass = score >= 4;
+  const res = $("#res-" + key.toLowerCase()); res.hidden = false; res.className = "result " + (pass ? "pass" : "fail"); res.textContent = "";
+  res.appendChild(el("p", "score", score + "/5"));
+  res.appendChild(el("p", "", pass ? NEXT : "Todavía no. Lee las explicaciones de las que fallaste, repasa esa parte de la teoría y haz el Quiz B."));
+  const saveNote = el("p", "muted", db ? "Guardando tu intento…" : "No se pudo guardar el intento en esta vista. Cuéntale a Claude tu nota en el chat.");
+  res.appendChild(saveNote);
+  const retry = el("button", "btn ghost", "Volver a intentar el quiz " + key); retry.type = "button";
+  retry.addEventListener("click", () => { res.hidden = true; renderQuiz(key); $("#quiz-" + key.toLowerCase()).scrollIntoView({ block: "start" }); });
+  res.appendChild(retry);
+  if (!pass && key === "A") $("#quizb-wrap").hidden = false;
+  if (db) {
+    try {
+      await db.collection("intentos").add({ modulo: MOD, quiz: key, puntaje: score, total: 5, aprobado: pass, respuestas: answers.map((a) => String.fromCharCode(65 + a)), fecha: new Date().toISOString() });
+      saveNote.textContent = "Intento guardado. Cuando vuelvas al chat, Claude lo marca en tu plan.";
+    } catch (e) { saveNote.textContent = "No se pudo guardar el intento. Cuéntale a Claude tu nota en el chat."; }
+  }
+}
+renderQuiz("A"); renderQuiz("B");
+["A", "B"].forEach((k) => $("#quiz-" + k.toLowerCase()).addEventListener("submit", (e) => { e.preventDefault(); grade(k); }));
+
+function renderAttempts(list) {
+  const box = $("#attempts"); box.textContent = "";
+  if (!list.length) { box.appendChild(el("p", "muted", "Todavía no has presentado el quiz. Tus intentos aparecen aquí y quedan guardados para que Claude actualice tu plan.")); return; }
+  list.forEach((d) => {
+    const r = el("div", "att");
+    r.appendChild(el("b", "", "Quiz " + d.quiz + " · " + d.puntaje + "/" + d.total));
+    r.appendChild(el("span", "pill " + (d.aprobado ? "ok" : "no"), d.aprobado ? "Aprobado" : "No aprobado"));
+    let when = ""; try { when = new Date(d.fecha).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { when = String(d.fecha || ""); }
+    r.appendChild(el("span", "muted", when));
+    box.appendChild(r);
+  });
+  if (list.some((d) => d.quiz === "A" && !d.aprobado) && !list.some((d) => d.aprobado)) $("#quizb-wrap").hidden = false;
+}
+
+(async function () {
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) return;
+  db.collection("intentos").orderBy("fecha", "desc").limit(6).onSnapshot((snap) => {
+    renderAttempts(snap.docs.filter((d) => d.exists).map((d) => d.data()));
+  }, () => {});
+})();
+
+</script>
