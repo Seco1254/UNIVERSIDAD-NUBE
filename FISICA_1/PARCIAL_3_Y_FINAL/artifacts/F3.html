@@ -402,7 +402,7 @@ svg text{fill:var(--ink)}
         </div>
         <ol class="wx-steps">
           <li><p class="what">Newton a lo largo del arco.</p><p class="why">Positivo hacia donde crece θ. La parte del peso a lo largo del arco apunta hacia el equilibrio: lleva signo menos.</p><div class="mx">M·a = −M·g·sen θ</div></li>
-          <li><p class="what">Ángulo pequeño: sen θ ≈ θ.</p><p class="why">Y el arco es s = ℓ·θ, así que θ = s/ℓ.</p><div class="mx">M·a = −M·g·θ = −M·g·<span class="frac"><span>s</span><span>ℓ</span></span></div></li>
+          <li><p class="what">Ángulo pequeño: sen θ ≈ θ.</p><p class="why">s es lo que la bolita se ha corrido <b>por la curva</b> desde el punto más bajo: la curva naranja de la figura, como una cinta métrica pegada al camino. Con θ en radianes, la curva mide el radio por el ángulo: s = ℓ·θ, así que θ = s/ℓ.</p><div class="mx">M·a = −M·g·θ = −M·g·<span class="frac"><span>s</span><span>ℓ</span></span></div></li>
           <li><p class="what">Cancela M.</p><p class="why">La masa está a los dos lados: el periodo no va a depender de ella.</p><div class="mx"><span class="cx">M</span>·a = −<span class="cx">M</span>·<span class="frac"><span>g</span><span>ℓ</span></span>·s<span class="ar">→</span>a = −<span class="frac"><span>g</span><span>ℓ</span></span>·s</div></li>
           <li><p class="what">Es la forma a = −ω²·(posición) de F2.</p><p class="why">Lo que multiplica a la posición es ω².</p><div class="mx">ω² = <span class="frac"><span>g</span><span>ℓ</span></span><span class="ar">→</span>ω = √<span class="rad"><span class="frac"><span>g</span><span>ℓ</span></span></span></div></li>
           <li><p class="what">Pasa a periodo.</p><p class="why">T = 2π/ω: la fracción se voltea.</p><div class="mx">T = 2π·√<span class="rad"><span class="frac"><span>ℓ</span><span>g</span></span></span></div></li>
@@ -806,9 +806,17 @@ function pend(px, py, Lp, deg, o = {}) {
   return g;
 }
 function penduloSimple(o = {}) {
-  let g = ceil(110, 210, 20) + pend(160, 20, 130, 18, { len: "ℓ", ang: o.ang ?? "θ", mass: o.mass });
+  let g = ceil(110, 210, 20);
+  if (o.s) {
+    const px = 160, py = 20, Lp = 130, a = 18 * DEG, bx = px + Lp * Math.sin(a), by = py + Lp * Math.cos(a);
+    g += `<circle cx="${px}" cy="${py + Lp}" r="10" class="sv-ghost"/>` + T(px - 14, py + Lp + 4, "punto más bajo", "sv-tl", "end");
+    g += `<path d="M ${px} ${py + Lp} A ${Lp} ${Lp} 0 0 0 ${f1(bx)} ${f1(by)}" fill="none" stroke="var(--orange)" stroke-width="5" stroke-linecap="round"/>`;
+    const am = 9 * DEG; g += T(px + (Lp + 18) * Math.sin(am), py + (Lp + 18) * Math.cos(am) + 6, "s", "sv-t") ;
+    g += T(206, 100, "s = lo que se corrió", "sv-tl") + T(206, 116, "por la curva", "sv-tl");
+  }
+  g += pend(160, 20, 130, 18, { len: "ℓ", ang: o.ang ?? "θ", mass: o.mass });
   if (o.lab) g += T(312, 60, o.lab, "sv-tl", "end");
-  return W(176, g, o.aria || "Un péndulo simple: una bolita colgada de un hilo de largo ele, corrida un ángulo theta de la vertical");
+  return W(o.s ? 186 : 176, g, o.aria || "Un péndulo simple: una bolita colgada de un hilo de largo ele, corrida un ángulo theta de la vertical");
 }
 function dosPendulos(a, b, aria) {
   let g = ceil(30, 290, 18);
@@ -872,7 +880,7 @@ function barraYPendulo() {
   return W(192, g, "Una barra uniforme de largo ele colgada de un extremo y, al lado, un péndulo simple de largo desconocido");
 }
 const FIG = {
-  ej1: () => penduloSimple(),
+  ej1: () => penduloSimple({ s: true, aria: "Un péndulo simple corrido un ángulo theta; en naranja, el arco s que recorrió la bolita desde el punto más bajo" }),
   ej2: () => dosPendulos({ Lp: 60, len: "ℓ", title: "largo ℓ" }, { Lp: 140, len: "4ℓ", title: "largo 4ℓ" }, "Dos péndulos simples: uno de largo ele y otro de largo cuatro ele"),
   ej3: () => barraSvg(),
   ej4: () => columpioSvg()
