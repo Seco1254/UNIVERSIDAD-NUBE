@@ -56,6 +56,7 @@ Cada tema se estudia en **módulos** de 4 secciones, en este orden:
 | Ing. de Producción | M3–M4 · Scheduling 1 y 2 (exprés, un solo artifact; progreso en docs `M3` y `M4`) | https://claude.ai/artifact/ToQmk6ZkcTo8G4RJS6hKbn | `ING_PRODUCCION/PARCIAL_FINAL/artifacts/M3-M4.html` |
 | Ing. de Producción | M5 · Control de piso (exprés) | https://claude.ai/artifact/VkqcPs97JWZWUZXWsgkKd9 | `ING_PRODUCCION/PARCIAL_FINAL/artifacts/M5.html` |
 | Ing. de Producción | M6 · Gestión de proyectos (exprés) | https://claude.ai/artifact/XmHHwZCzMusAiBQ6YpQsAJ | `ING_PRODUCCION/PARCIAL_FINAL/artifacts/M6.html` |
+| Ing. de Producción | Hoja de fórmulas del final (modelo para copiar a mano; conceptos aparte) | https://claude.ai/artifact/VdfD3S4RcHB1uo8C9vsysF | `ING_PRODUCCION/PARCIAL_FINAL/artifacts/hoja_formulas_final.html` |
 
 ## Convenciones
 

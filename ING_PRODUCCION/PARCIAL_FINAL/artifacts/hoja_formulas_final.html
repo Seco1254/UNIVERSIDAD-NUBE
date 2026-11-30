@@ -1,0 +1,209 @@
+<title>Hoja de fórmulas del final</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: una hoja carta sobre el piso gris acero del plan. Arriba, las reglas de la hoja; en el centro, el modelo de la hoja en dos columnas (seis bloques, uno por tema) para copiar a mano; abajo, separado y marcado, el repaso de conceptos que NO va en la hoja. */
+:root{
+  --floor:#e9ecef; --paper:#ffffff; --ink:#16191d; --muted:#59616b; --rule:#d3d8de;
+  --accent:#d24a0f; --accent-soft:#fde3d4; --red:#c0352b; --red-soft:#f9e1de; --safety:#ffd23f;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --floor:#111316; --paper:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238;
+    --accent:#ff8a4f; --accent-soft:#3a2216; --red:#ff8b80; --red-soft:#3a1d1b; --safety:#6b5800;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --floor:#111316; --paper:#1a1d21; --ink:#e7e9ec; --muted:#9aa2ac; --rule:#2d3238;
+  --accent:#ff8a4f; --accent-soft:#3a2216; --red:#ff8b80; --red-soft:#3a1d1b; --safety:#6b5800;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--floor); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.5}
+.wrap{max-width:980px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:24px 56px; display:grid; grid-template-columns:minmax(0,1fr); gap:28px}
+.wrap > *{min-width:0}
+h1,h2,h3{font-family:var(--f-display); margin:0; line-height:1.05; text-wrap:balance}
+h1{font-size:clamp(2.4rem,8vw,3.8rem); font-weight:800; text-transform:uppercase}
+h2{font-size:1.6rem; font-weight:700; text-transform:uppercase}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono); font-size:.75rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.top{display:grid; gap:10px; border-top:6px solid var(--ink); padding-top:14px}
+.hazard{height:8px; max-width:200px; border-radius:2px; background:repeating-linear-gradient(-45deg,var(--safety) 0 10px,var(--ink) 10px 20px)}
+.rules{background:var(--paper); border:2px solid var(--ink); border-radius:6px; padding:14px 16px; display:grid; gap:8px}
+.rules ul{margin:0; padding-left:20px; display:grid; gap:4px; font-size:.95rem}
+.rules b{color:var(--red)}
+
+/* La hoja */
+.sheet{background:var(--paper); border:1px solid var(--rule); border-radius:4px; box-shadow:0 10px 30px rgba(0,0,0,.12); padding:22px 22px 26px; display:grid; gap:14px}
+.sheet-head{display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 20px; border-bottom:2px solid var(--ink); padding-bottom:8px; font-family:var(--f-mono); font-size:.85rem}
+.sheet-head span{border-bottom:1px dotted var(--muted); min-width:9em}
+.cols{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 22px}
+.blk{display:grid; gap:4px; align-content:start; min-width:0}
+.blk h3{font-size:1.05rem; text-transform:uppercase; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:2px}
+.f{font-family:var(--f-mono); font-size:.82rem; line-height:1.55; overflow-wrap:anywhere}
+.f .n{color:var(--muted)}
+sub{font-size:.75em}
+.legend{font-family:var(--f-mono); font-size:.75rem; color:var(--muted); border-top:1px dashed var(--rule); padding-top:8px}
+
+/* Conceptos */
+.concepts{display:grid; gap:12px}
+.nobadge{display:inline-block; font-family:var(--f-mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; background:var(--red-soft); color:var(--red); padding:3px 8px; border-radius:3px; justify-self:start}
+.cgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.c{background:var(--paper); border:1px solid var(--rule); border-radius:6px; padding:12px 14px; display:grid; gap:6px; align-content:start; min-width:0}
+.c h3{font-size:1.1rem}
+.c ul{margin:0; padding-left:18px; display:grid; gap:4px; font-size:.92rem}
+@media (max-width:700px){ .cols,.cgrid{grid-template-columns:minmax(0,1fr)} .sheet{padding:16px} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hazard" aria-hidden="true"></div>
+    <p class="eyebrow">IIND-2205 · Parcial final · lunes 30 de noviembre, 7:00 a. m.</p>
+    <h1>Hoja de fórmulas</h1>
+    <p style="max-width:66ch">Un modelo para copiar <b>a mano</b> esta noche. Cabe en una hoja carta por una cara si escribes con letra pequeña. Debajo de la hoja está el repaso de conceptos, que se lee pero <b>no se copia</b>.</p>
+  </header>
+
+  <section class="rules" aria-labelledby="r-h">
+    <h2 id="r-h" style="font-size:1.25rem">Reglas de la hoja (anuncio del curso)</h2>
+    <ul>
+      <li>Una hoja <b>tamaño carta</b>, por <b>una sola cara</b>, <b>escrita a mano</b>, con tu nombre y código.</li>
+      <li><b>Solo fórmulas.</b> Puedes poner el nombre de una variable («rb → tasa del cuello de botella»), pero <b>no</b> explicaciones, definiciones, textos ni ejemplos. Si no cumple, te la retiran.</li>
+      <li>No imprimas ni fotocopies esta página: tiene que ser tu letra.</li>
+    </ul>
+  </section>
+
+  <article class="sheet" aria-labelledby="s-h">
+    <div class="sheet-head"><b id="s-h">IIND-2205 · Hoja de fórmulas</b><span>Nombre:</span><span>Código:</span></div>
+    <div class="cols">
+
+      <div class="blk">
+        <h3>Balanceo de línea</h3>
+        <p class="f">C = TD / D &nbsp;<span class="n">(TD min/periodo, D und/periodo)</span></p>
+        <p class="f">T = Σ t<sub>j</sub> &nbsp;&nbsp; N<sub>min</sub> = ⌈T / C⌉</p>
+        <p class="f">DI = C − t<sub>acum</sub> &nbsp;&nbsp; factible: pred ✓ y t ≤ DI</p>
+        <p class="f">Reglas: ↑t · ↓t · ↑sucesoras (todas) · A→Z</p>
+        <p class="f">Juntas X,Y: t<sub>X</sub> + t<sub>Y</sub> ≤ DI &nbsp;&nbsp; Separadas: X ≠ est(Y)</p>
+        <p class="f">C<sub>real</sub> = máx t<sub>acum</sub> &nbsp;&nbsp; TH = 1 / C<sub>real</sub> &nbsp;(× 60 → und/h)</p>
+        <p class="f">T<sub>ocio</sub> = N<sub>real</sub> · C<sub>real</sub> − T = Σ(C<sub>real</sub> − t<sub>acum</sub>)</p>
+        <p class="f">Ocio/día = T<sub>ocio</sub> · TD / C<sub>real</sub></p>
+        <p class="f">η = T / (N<sub>real</sub> · C<sub>real</sub>)</p>
+        <p class="f">Tasa máx: C<sub>min</sub> = máx(t<sub>j</sub>, bloques juntas)</p>
+        <p class="f">Und completas en H horas = ⌊60·H / C<sub>real</sub>⌋</p>
+        <p class="f">1 h = 60 min = 3600 s</p>
+      </div>
+
+      <div class="blk">
+        <h3>Planeación agregada</h3>
+        <p class="f">Kn<sub>t</sub> = K · n<sub>t</sub> &nbsp;&nbsp; P<sub>t</sub> = W<sub>t</sub> · Kn<sub>t</sub></p>
+        <p class="f">I<sub>t</sub> = I<sub>t−1</sub> + P<sub>t</sub> + RP<sub>t</sub> − D<sub>t</sub></p>
+        <p class="f">SS<sub>t</sub> = %·D<sub>t</sub> &nbsp;(SS<sub>dic</sub> = 0)</p>
+        <p class="f"><b>Persec.:</b> RN<sub>t</sub> = D<sub>t</sub> + SS<sub>t</sub> − I<sub>t−1</sub> − RP<sub>t</sub></p>
+        <p class="f">W<sub>t</sub> = ⌈RN<sub>t</sub> / Kn<sub>t</sub>⌉</p>
+        <p class="f">H<sub>t</sub> = máx(0, W<sub>t</sub> − W<sub>t−1</sub>) &nbsp; F<sub>t</sub> = máx(0, W<sub>t−1</sub> − W<sub>t</sub>)</p>
+        <p class="f"><b>Nivel.:</b> RN<sub>ac,t</sub> = ΣD<sub>1..t</sub> + SS<sub>t</sub> − I<sub>0</sub> − ΣRP<sub>1..t</sub></p>
+        <p class="f">W<sub>t</sub> = ⌈RN<sub>ac,t</sub> / Kn<sub>ac,t</sub>⌉ &nbsp;&nbsp; W* = máx W<sub>t</sub></p>
+        <p class="f">H<sub>1</sub> = W* − W<sub>0</sub> &nbsp;(F<sub>1</sub> si &lt; 0) &nbsp;&nbsp; P<sub>t</sub> = W* · Kn<sub>t</sub></p>
+        <p class="f">Nuevos (70 %): W = W<sub>0</sub> + ⌈(RN<sub>ac</sub> − W<sub>0</sub>·Kn<sub>ac</sub>) / (0,7·Kn<sub>ac</sub>)⌉</p>
+        <p class="f">$ = ΣW·c<sub>w</sub> + ΣH·c<sub>h</sub> + ΣF·c<sub>f</sub> + ΣI·c<sub>i</sub> + ΣP·c<sub>p</sub></p>
+        <p class="f">W ⌈↑⌉ &nbsp;·&nbsp; und ⌊↓⌋ &nbsp;(según enunciado)</p>
+      </div>
+
+      <div class="blk">
+        <h3>Scheduling 1 · una máquina</h3>
+        <p class="f">C<sub>j</sub> = C<sub>j−1</sub> + p<sub>j</sub> &nbsp;&nbsp; L<sub>j</sub> = C<sub>j</sub> − d<sub>j</sub></p>
+        <p class="f">T<sub>j</sub> = máx(0, L<sub>j</sub>) &nbsp;&nbsp; U<sub>j</sub> = 1 si T<sub>j</sub> &gt; 0</p>
+        <p class="f">C<sub>max</sub> = Σ p<sub>j</sub> &nbsp;(1 máq., ∀ orden)</p>
+        <p class="f">$<sub>retraso</sub> = ($/h) · Σ T<sub>j</sub></p>
+        <p class="f">SPT → mín ΣC<sub>j</sub> &nbsp;&nbsp; EDD → mín L<sub>max</sub></p>
+        <p class="f"><b>Moore</b> (1||ΣU<sub>j</sub>): EDD → 1.er tardío k → sacar máx p<sub>j</sub> (j ≤ k) → al final</p>
+        <p class="f"><b>Lawler</b> (1|prec|L<sub>max</sub>): τ = Σp sin programar; V = sin sucesores; L<sub>j</sub> = τ − d<sub>j</sub> → mín L<sub>j</sub> de último</p>
+      </div>
+
+      <div class="blk">
+        <h3>Scheduling 2 · flow shop</h3>
+        <p class="f">Ini(j, k) = máx(Fin(j, k−1), Fin(j−1, k)) &nbsp; Fin = Ini + p</p>
+        <p class="f"><b>Johnson F2:</b> M1 &lt; M2 → inicio, ↑M1 &nbsp;|&nbsp; M1 ≥ M2 → final, ↓M2</p>
+        <p class="f"><b>F3:</b> mín M1 ≥ máx M2 ó mín M3 ≥ máx M2 → A = M1+M2, B = M2+M3 → Johnson (óptimo)</p>
+        <p class="f"><b>CDS:</b> k = 1..m−1: A<sub>k</sub> = Σ M<sub>1..k</sub>, B<sub>k</sub> = Σ M<sub>m−k+1..m</sub> → Johnson → mín C<sub>max</sub> real</p>
+        <p class="f">Óptimo: Moore, Lawler, Johnson, F3 con condición · Heurística: CDS</p>
+      </div>
+
+      <div class="blk">
+        <h3>Control de piso · CONWIP</h3>
+        <p class="f">WIP = TH · TS</p>
+        <p class="f">r<sub>est</sub> = n / t &nbsp;&nbsp; r<sub>est</sub> = Σ 1/t<sub>i</sub> &nbsp;(máq. distintas)</p>
+        <p class="f">r<sub>b</sub> = mín r<sub>est</sub> &nbsp;<span class="n">(rb → tasa cuello de botella)</span></p>
+        <p class="f">T<sub>0</sub> = Σ t (ruta, 1 máq./est.) &nbsp; paralelo: máx(ramas)</p>
+        <p class="f">W<sub>0</sub> = r<sub>b</sub> · T<sub>0</sub> &nbsp; ⌊W<sub>0</sub>⌋ → TS mín &nbsp; ⌈W<sub>0</sub>⌉ → TH máx</p>
+        <p class="f">Mejor: W ≤ W<sub>0</sub>: TS = T<sub>0</sub>, TH = W / T<sub>0</sub></p>
+        <p class="f">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;W ≥ W<sub>0</sub>: TH = r<sub>b</sub>, TS = W / r<sub>b</sub></p>
+        <p class="f">Peor: TS = W · T<sub>0</sub>, TH = 1 / T<sub>0</sub></p>
+        <p class="f">%r<sub>b</sub> = TH / r<sub>b</sub> &nbsp; %T<sub>0</sub> = TS / T<sub>0</sub> &nbsp; espera = TS − T<sub>0</sub></p>
+        <p class="f">%mejora = (r<sub>b,nuevo</sub> − r<sub>b</sub>) / r<sub>b</sub></p>
+        <p class="f">und/h = r·60 &nbsp; und/día = r·(min prod.) &nbsp; und/mes = und/día · días</p>
+      </div>
+
+      <div class="blk">
+        <h3>Gestión de proyectos · CPM</h3>
+        <p class="f">IT = máx(FT<sub>pred</sub>) &nbsp;&nbsp; FT = IT + t</p>
+        <p class="f">FL = mín(IL<sub>suc</sub>) &nbsp;&nbsp; IL = FL − t</p>
+        <p class="f">H = IL − IT = FL − FT &nbsp;&nbsp; crítica: H = 0</p>
+        <p class="f">Duración = máx FT = máx Σ t<sub>ruta</sub></p>
+        <p class="f">CUA = (C<sub>ac</sub> − C<sub>n</sub>) / (T<sub>n</sub> − T<sub>ac</sub>)</p>
+        <p class="f">CT = ΣC<sub>dir</sub> + c<sub>ind</sub> · duración + multas − bonos</p>
+        <p class="f">Acelerar: mín CUA sobre todas las rutas críticas · T ≥ T<sub>ac</sub></p>
+        <p class="f">Conviene si CT<sub>prop</sub> &lt; CT<sub>normal</sub></p>
+      </div>
+    </div>
+    <p class="legend">Notación: ⌈x⌉ hacia arriba · ⌊x⌋ hacia abajo · Σ suma · ↑ mayor primero · ↓ menor primero.</p>
+  </article>
+
+  <section class="concepts" aria-labelledby="c-h">
+    <span class="nobadge">No va en la hoja · solo para leer esta noche y mañana temprano</span>
+    <h2 id="c-h">Conceptos que más preguntan</h2>
+    <div class="cgrid">
+      <div class="c"><h3>Balanceo</h3><ul>
+        <li>Las estaciones van en fila y cada una hace una parte distinta del trabajo.</li>
+        <li>C es lo máximo que puede tardar cada estación; C real es la estación más cargada.</li>
+        <li>Cada cuánto sale una unidad = C real. Lo que tarda una unidad en recorrer toda la línea es otra cosa: la suma.</li>
+        <li>Sucesoras = todas las que vienen después, no solo las inmediatas.</li>
+        <li>Revisa las unidades que pide la pregunta (s, min, h).</li>
+      </ul></div>
+      <div class="c"><h3>Planeación agregada</h3><ul>
+        <li>Persecución: cambia la gente cada mes y casi no deja inventario. Reduce el costo de inventario.</li>
+        <li>Nivelación: la misma gente todo el año y el inventario absorbe. Reduce contrataciones y despidos.</li>
+        <li>W* es el máximo de los W<sub>t</sub> porque tiene que cumplir todos los meses.</li>
+        <li>Trabajadores siempre hacia arriba.</li>
+      </ul></div>
+      <div class="c"><h3>Scheduling</h3><ul>
+        <li>En una máquina el orden no cambia el C<sub>max</sub>; en flow shop sí.</li>
+        <li>Moore saca el más largo entre los que van hasta el primer tardío, no el tardío.</li>
+        <li>Lawler arma la secuencia de atrás hacia adelante.</li>
+        <li>El C<sub>max</sub> se calcula con los tiempos reales, nunca con las máquinas virtuales.</li>
+      </ul></div>
+      <div class="c"><h3>Control de piso</h3><ul>
+        <li>CONWIP: número fijo de tarjetas; entra una unidad cuando sale otra.</li>
+        <li>El cuello de botella es la estación con menor tasa y fija la tasa máxima.</li>
+        <li>Más máquinas en paralelo suben la tasa, pero no hacen más rápida cada unidad: T<sub>0</sub> no se divide.</li>
+        <li>Más WIP que W<sub>0</sub> no sube la tasa: solo agrega espera.</li>
+      </ul></div>
+      <div class="c"><h3>Proyectos</h3><ul>
+        <li>Ruta crítica = la ruta más larga = las actividades con holgura 0.</li>
+        <li>Acelerar algo fuera de la ruta crítica no acorta el proyecto.</li>
+        <li>Si dos rutas quedan críticas, hay que acortar las dos a la vez.</li>
+        <li>«¿Cuándo es lo más pronto que termina X?» → el FT de X.</li>
+      </ul></div>
+      <div class="c"><h3>En el examen</h3><ul>
+        <li>Dos decimales, punto como separador decimal, sin separador de miles (2230.40).</li>
+        <li>Usa la hoja de cálculo del examen para las tablas.</li>
+        <li>Si una pregunta se te traba, déjala y vuelve al final.</li>
+      </ul></div>
+    </div>
+  </section>
+</div>
